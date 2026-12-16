@@ -78,6 +78,7 @@ Some sites refuse GitHub's servers. The job uses these routes:
 
 - **PDG worker** (`pdg-proxy.rpaschen.workers.dev`): Yahoo quotes, 50/200-day averages and 52-week range.
 - **FMD relay** (`worker/fmd-relay.js`, deployed as `fmd-relay.rpaschen.workers.dev`): Yahoo charts and news, FRED, BLS. Setup steps are at the top of the file. The job checks `/health` at the start of each run and uses the relay only when it answers.
+- **Timer** (optional, in the same worker): a Cloudflare cron trigger starts the data job every 15 minutes through GitHub's API, because GitHub's own schedule can start late. Steps are at the top of `worker/fmd-relay.js`.
 - **Direct**: Cboe (with browser headers), Nasdaq, U.S. Treasury, the Fed, TreasuryDirect, Coinbase, Hacker News, Sift.
 
 Settings › Data status in the app shows which sources worked in the last run. `status.json` on the `data` branch also has a "probes" section that tests each route every 6 hours, and `build.log` shows the last run.

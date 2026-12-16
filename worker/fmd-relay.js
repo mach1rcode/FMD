@@ -12,6 +12,13 @@
  *   Optional: Settings > Variables and Secrets > add a secret KEY. Then add the same value
  *   as the GitHub repository secret RELAY_KEY, so only the FMD data job can use the relay.
  *
+ * Optional 15-minute timer (exact timing for the data job and alerts; GitHub's own schedule can run late):
+ *   a. GitHub > Settings > Developer settings > Fine-grained tokens > Generate new token.
+ *      Repository access: only mach1rcode/FMD. Permissions: Actions = Read and write. Generate, copy.
+ *   b. In this worker: Settings > Variables and Secrets > add a secret GH_TOKEN with that token.
+ *   c. In this worker: Settings > Triggers > Cron Triggers > add the schedule: every 15 minutes.
+ *   The worker then starts the FMD "Data" workflow every 15 minutes.
+ *
  * Use: GET /?url=<encoded https URL>    GET /health    GET /probe (tests each site once)
  */
 const ALLOW = [
@@ -47,12 +54,27 @@ async function relay(target) {
   return cors(out);
 }
 
+async function dispatch(env) {
+  if (!env.GH_TOKEN) return { ok: false, error: 'GH_TOKEN not set' };
+  const r = await fetch('https://api.github.com/repos/mach1rcode/FMD/actions/workflows/data.yml/dispatches', {
+    method: 'POST',
+    headers: { 'Authorization': `Bearer ${env.GH_TOKEN}`, 'Accept': 'application/vnd.github+json',
+               'User-Agent': 'fmd-relay', 'X-GitHub-Api-Version': '2022-11-28' },
+    body: JSON.stringify({ ref: 'main' }),
+  });
+  return { ok: r.status === 204, status: r.status };
+}
+
 export default {
+  async scheduled(event, env, ctx) {
+    ctx.waitUntil(dispatch(env));
+  },
+
   async fetch(req, env) {
     const u = new URL(req.url);
     if (req.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
     if (req.method !== 'GET') return json({ error: 'GET only' }, 405);
-    if (u.pathname === '/health') return json({ ok: true, name: 'fmd-relay', time: new Date().toISOString(), key: !!env.KEY });
+    if (u.pathname === '/health') return json({ ok: true, name: 'fmd-relay', time: new Date().toISOString(), key: !!env.KEY, timer: !!env.GH_TOKEN });
     if (env.KEY && u.searchParams.get('key') !== env.KEY) return json({ error: 'bad key' }, 401);
     if (u.pathname === '/probe') {
       const tests = {
