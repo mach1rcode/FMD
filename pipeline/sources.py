@@ -295,13 +295,19 @@ def probes():
     }
     if PROXY["url"]:
         tests["pdg_proxy"] = (PROXY["url"].rstrip("/") + "/?symbol=%5EGSPC", {})
+    if RELAY["ok"]:
+        k = f"&key={RELAY['key']}" if RELAY["key"] else ""
+        base = RELAY["url"].rstrip("/")
+        tests["relay_probe"] = (f"{base}/probe?x=1{k}", {})
+        tests["relay_fred_csv"] = (f"{base}/?url=" + quote("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DGS10&cosd=2026-11-01", safe="") + k, {})
+        tests["relay_fred_txt"] = (f"{base}/?url=" + quote("https://fred.stlouisfed.org/data/DGS10.txt", safe="") + k, {})
     out = {}
     for k, (u, h) in tests.items():
         t0 = time.time()
         try:
-            r = S.get(u, headers=h or None, timeout=(5, 12))
+            r = S.get(u, headers=h or None, timeout=(5, 25 if k.startswith("relay") else 12))
             out[k] = {"code": r.status_code, "bytes": len(r.content), "secs": round(time.time() - t0, 1),
-                      "head": r.text[:120].replace("\n", " ")}
+                      "head": r.text[:300 if k == "relay_probe" else 120].replace("\n", " ")}
         except requests.RequestException as e:
             out[k] = {"error": type(e).__name__, "secs": round(time.time() - t0, 1)}
     return out

@@ -121,7 +121,7 @@ def main():
     new = dict(prev)
 
     # ---------------- probes: which data routes work from this runner (every 6 hours)
-    if due("probes", 6) or "probes" in force:
+    if due("probes", 6) or "probes" in force or (src.RELAY["ok"] and "relay_probe" not in (state.get("probes") or {})):
         pr = run("probes", src.probes)
         if pr:
             state["probes"] = pr
@@ -151,7 +151,8 @@ def main():
         if r:
             new["rates"] = r
     release_window = trading and 8 * 60 + 25 <= hm <= 11 * 60 + 30
-    if due("macro", 0.15 if release_window else 6) or prev["macro"] is None:
+    macro_empty = not (prev["macro"] or {}).get("series")
+    if due("macro", 0.15 if release_window else 0.75 if macro_empty else 6) or prev["macro"] is None:
         mm = run("macro", lambda: macro.build_macro(prev["macro"]))
         if mm:
             new["macro"] = mm
