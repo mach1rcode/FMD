@@ -13,6 +13,7 @@ Open: https://mach1rcode.github.io/FMD/
 | Rates & Macro | Treasury yield curve (now, 1 week, 1 month, 1 year ago), 2s10s and 3m10y, 2-yr and 10-yr, the Fed (target range, effective rate, 2-yr vs target, SEP median), and FRED series for inflation, labor, growth, credit and liquidity |
 | Calendar | Economic releases, FOMC, earnings, option and VIX expiries, Treasury auctions, holidays. Filter by type, importance or ticker. A bell marks items that send an alert |
 | Brief | Each morning brief: regime, score, top 3, live triggers, scenarios, snapshot levels with live prices, scorecard, changes, and the full email |
+| Options | The daily option search (earnings trades, index spreads, LEAPS, long shots, rejects), the model earnings scan (implied vs past moves, EV check for +200%, call and put spreads, flow), and the idea tracker that prices each flagged contract every day |
 | News | Yahoo Finance and Hacker News |
 | Sift | The Sift screener, inside the dashboard |
 | Outlast, Tax | Placeholders. Put a web address in Settings › Apps to open the app here |
@@ -41,6 +42,7 @@ What you get (edit `config/alerts.json` to change it):
 - About 30 minutes before ★★★ releases (CPI, jobs, PCE, GDP advance, FOMC) and before key after-close earnings.
 - Release results when FRED posts them (CPI, jobs, PCE, GDP).
 - During the session: an asset trades through a trigger in today's brief, VIX crosses 20 or 30, or the S&P 500 moves 2%.
+- When the daily option search is ready: its top ideas.
 - No alerts from 10:00pm to 6:30am.
 
 GitHub can start scheduled runs some minutes late. For this reason the "soon" alerts have a 30-minute lead.
@@ -62,13 +64,28 @@ The Calendar tab also has a calendar feed (`calendar.ics`) for the iPhone Calend
 | Breadth | Daily closes of S&P 500 members (member list, sectors and market caps from Sift) | Once a day after the close |
 | News | Yahoo Finance RSS, Hacker News (Algolia API) | Every run |
 | Brief | `briefs/YYYY-MM-DD.html` and `.json`, written by the 7:04am "Daily Market Structure Brief" task | When a brief arrives |
+| Option scan | Cboe delayed option chains for companies that report in the next 16 days; Nasdaq past report dates; daily closes | After the close, and mid-morning |
+| Option search | `options/YYYY-MM-DD.json`, written by the 8:17am "Daily Option Search" task | When a file arrives |
+| Idea tracker | Cboe delayed option chains for each open idea | Hourly in the session, and after the close |
 
 The gamma model assumes dealers are long calls and short puts. GEX per 1% move = gamma × open interest × 100 × spot² × 1%. The flip is where the net gamma profile crosses zero. Paid providers use other models, so their levels differ.
 
 Settings › Data status in the app shows when each part ran, and which sources worked.
 
+### Data routes
+
+Some sites refuse GitHub's servers. The job uses these routes:
+
+- **PDG worker** (`pdg-proxy.rpaschen.workers.dev`): Yahoo quotes, 50/200-day averages and 52-week range.
+- **FMD relay** (`worker/fmd-relay.js`, deployed as `fmd-relay.rpaschen.workers.dev`): Yahoo charts and news, FRED, BLS. Setup steps are at the top of the file. The job checks `/health` at the start of each run and uses the relay only when it answers.
+- **Direct**: Cboe (with browser headers), Nasdaq, U.S. Treasury, the Fed, TreasuryDirect, Coinbase, Hacker News, Sift.
+
+Settings › Data status in the app shows which sources worked in the last run. `status.json` on the `data` branch also has a "probes" section that tests each route every 6 hours, and `build.log` shows the last run.
+
 ### Optional
 
+- `FRED_API_KEY` (repository secret): a free FRED API key (fred.stlouisfed.org › My Account › API Keys). The job then reads FRED through the official API, which answers GitHub's servers.
+- `RELAY_KEY` (repository secret): the same value as the `KEY` secret on the relay worker, if you lock the relay.
 - `FINNHUB_API_KEY` (repository secret): a free Finnhub key, if the Nasdaq earnings calendar stops working.
 - `config/settings.json`: earnings list size, key earnings tickers, the price proxy, contact email.
 
@@ -86,7 +103,10 @@ Settings › Data status in the app shows when each part ran, and which sources 
 | `pipeline/breadth.py` | S&P 500 breadth |
 | `pipeline/news.py` | Headlines |
 | `pipeline/briefs.py` | Brief index, and a parser for briefs that have only HTML |
+| `pipeline/options.py` | Earnings option scan, option search files, idea tracker |
 | `pipeline/alerts.py` | Push alert rules and sending |
+| `worker/fmd-relay.js` | Cloudflare relay for sites that refuse GitHub |
+| `options/` | Daily option search files |
 | `config/` | Alert rules, settings, official release dates |
 | `briefs/` | Morning briefs |
 | `tests/` | Checks for alerts, calendar rules and the brief parser; `fake_build.py` makes sample data for previews |
