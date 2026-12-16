@@ -146,13 +146,16 @@ def main():
 
     # ---------------- rates and macro
     import macro
-    if due("rates", 2) or prev["rates"] is None:
+    fed_missing = not ((prev["rates"] or {}).get("fed") or {}).get("lower")
+    if due("rates", 0 if (fed_missing and os.environ.get("FRED_API_KEY")) else 2) or prev["rates"] is None:
         r = run("rates", lambda: macro.build_rates(prev["rates"], now.date()))
         if r:
             new["rates"] = r
     release_window = trading and 8 * 60 + 25 <= hm <= 11 * 60 + 30
     macro_empty = not (prev["macro"] or {}).get("series")
-    if due("macro", 0.15 if release_window else 0.75 if macro_empty else 6) or prev["macro"] is None:
+    has_key = bool(os.environ.get("FRED_API_KEY", "").strip())
+    if due("macro", 0.15 if release_window else (0 if macro_empty and has_key else 0.75 if macro_empty else 6)) \
+            or prev["macro"] is None:
         mm = run("macro", lambda: macro.build_macro(prev["macro"]))
         if mm:
             new["macro"] = mm
