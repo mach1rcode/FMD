@@ -1,0 +1,437 @@
+"""Data fetchers for FMD. Every fetcher returns None (or an empty result) on failure
+and records the result in STATUS, so one bad source never stops the build."""
+from __future__ import annotations
+
+import csv
+import io
+import json
+import os
+import re
+import time
+import xml.etree.ElementTree as ET_XML
+from datetime import date, datetime, timedelta, timezone
+from urllib.parse import quote
+from zoneinfo import ZoneInfo
+
+import requests
+
+ET = ZoneInfo("America/New_York")
+UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
+      "(KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36")
+
+STATUS: dict[str, dict] = {}
+S = requests.Session()
+S.headers.update({"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
+
+
+def note(src: str, ok: bool, err: str | None = None):
+    s = STATUS.setdefault(src, {"ok": 0, "fail": 0})
+    if ok:
+        s["ok"] += 1
+    else:
+        s["fail"] += 1
+        if err:
+            s["last_error"] = err[:160]
+
+
+def get(url, src, *, params=None, headers=None, timeout=25, tries=2, pause=1.0):
+    err = None
+    for i in range(tries):
+        try:
+            r = S.get(url, params=params, headers=headers, timeout=timeout)
+            if r.status_code == 200 and r.content:
+                note(src, True)
+                return r
+            err = f"HTTP {r.status_code}"
+            if r.status_code in (400, 401, 403, 404, 410):
+                break
+        except requests.RequestException as e:
+            err = type(e).__name__
+        time.sleep(pause * (i + 1))
+    note(src, False, f"{err} {url[:90]}")
+    return None
+
+
+def fnum(v):
+    try:
+        if v is None or v == "" or v == ".":
+            return None
+        x = float(str(v).replace(",", "").replace("$", "").replace("%", ""))
+        return x if x == x else None
+    except (TypeError, ValueError):
+        return None
+
+
+# ------------------------------------------------------------------ Yahoo
+_yh = {"strikes": 0, "last": 0.0}
+YAHOO_MAX_STRIKES = 8
+
+
+def yahoo_chart(sym: str, range_: str = "2y", interval: str = "1d", prepost: bool = False):
+    """Raw Yahoo chart result (dict) or None."""
+    if _yh["strikes"] >= YAHOO_MAX_STRIKES:
+        note("yahoo", False, "skipped after repeated refusals")
+        return None
+    wait = 0.35 - (time.time() - _yh["last"])
+    if wait > 0:
+        time.sleep(wait)
+    params = {"range": range_, "interval": interval, "includePrePost": "true" if prepost else "false"}
+    for host in ("query1", "query2"):
+        _yh["last"] = time.time()
+        r = get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(sym)}", "yahoo",
+                params=params, tries=1)
+        if r is None:
+            continue
+        try:
+            res = r.json()["chart"]["result"][0]
+            _yh["strikes"] = 0
+            return res
+        except (ValueError, KeyError, IndexError, TypeError):
+            note("yahoo", False, f"bad json {sym}")
+    _yh["strikes"] += 1
+    return None
+
+
+def yahoo_daily(sym: str, range_: str = "2y"):
+    """[(iso_date, close)] from Yahoo daily bars, plus meta."""
+    res = yahoo_chart(sym, range_, "1d")
+    if not res:
+        return None, None
+    ts = res.get("timestamp") or []
+    q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    closes = q.get("close") or []
+    tz = ZoneInfo(res.get("meta", {}).get("exchangeTimezoneName") or "America/New_York")
+    out = []
+    for t, c in zip(ts, closes):
+        if c is None:
+            continue
+        out.append((datetime.fromtimestamp(t, tz).date().isoformat(), round(float(c), 6)))
+    return out, res.get("meta", {})
+
+
+def yahoo_intraday(sym: str, prepost: bool = True):
+    """Latest price, previous close, time and an intraday sparkline."""
+    res = yahoo_chart(sym, "1d", "5m", prepost=prepost)
+    if not res:
+        return None
+    meta = res.get("meta", {})
+    ts = res.get("timestamp") or []
+    q = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    pts = [(t, c) for t, c in zip(ts, q.get("close") or []) if c is not None]
+    price = fnum(meta.get("regularMarketPrice"))
+    prev = fnum(meta.get("chartPreviousClose")) or fnum(meta.get("previousClose"))
+    t = meta.get("regularMarketTime")
+    if pts and prepost:
+        # with pre/post bars the last bar can be newer than regularMarketPrice
+        if not t or pts[-1][0] > t:
+            price, t = float(pts[-1][1]), pts[-1][0]
+    if price is None:
+        return None
+    step = max(1, len(pts) // 78)
+    spark = [round(float(c), 6) for _, c in pts[::step]]
+    return {"price": price, "prev": prev, "time": t, "spark": spark, "src": "yahoo"}
+
+
+# ------------------------------------------------------------------ Cboe (delayed 15 min)
+CBOE = "https://cdn.cboe.com/api/global/delayed_quotes"
+
+
+def cboe_quote(sym: str):
+    r = get(f"{CBOE}/quotes/{sym}.json", "cboe", tries=2)
+    if not r:
+        return None
+    try:
+        d = r.json().get("data") or {}
+    except ValueError:
+        note("cboe", False, f"bad json {sym}")
+        return None
+    price = fnum(d.get("current_price")) or fnum(d.get("close"))
+    prev = fnum(d.get("prev_day_close"))
+    if price is None:
+        return None
+    t = d.get("last_trade_time")
+    ts = None
+    if t:
+        try:
+            ts = int(datetime.fromisoformat(t.replace("Z", "")).replace(tzinfo=ET).timestamp())
+        except ValueError:
+            ts = None
+    return {"price": price, "prev": prev, "time": ts, "spark": [], "src": "cboe",
+            "iv30": fnum(d.get("iv30"))}
+
+
+def cboe_daily(sym: str):
+    r = get(f"{CBOE}/charts/historical/{sym}.json", "cboe", tries=2, timeout=40)
+    if not r:
+        return None
+    try:
+        rows = r.json().get("data") or []
+    except ValueError:
+        return None
+    out = []
+    for row in rows:
+        c = fnum(row.get("close"))
+        d = (row.get("date") or "")[:10]
+        if c is not None and d:
+            out.append((d, c))
+    out.sort()
+    return out[-520:] or None
+
+
+def cboe_options(sym: str = "_SPX"):
+    r = get(f"{CBOE}/options/{sym}.json", "cboe_options", tries=2, timeout=90)
+    if not r:
+        return None
+    try:
+        return r.json()
+    except ValueError:
+        note("cboe_options", False, "bad json")
+        return None
+
+
+# ------------------------------------------------------------------ FRED (no key)
+def fred_series(sid: str, start: str = "2015-01-01"):
+    r = get("https://fred.stlouisfed.org/graph/fredgraph.csv", "fred",
+            params={"id": sid, "cosd": start}, tries=3, timeout=30)
+    if not r:
+        return None
+    out = []
+    rd = csv.reader(io.StringIO(r.text))
+    next(rd, None)
+    for row in rd:
+        if len(row) < 2:
+            continue
+        v = fnum(row[1])
+        if v is not None:
+            out.append((row[0][:10], v))
+    if not out:
+        note("fred", False, f"empty {sid}")
+    return out or None
+
+
+# ------------------------------------------------------------------ US Treasury yield curve
+TENORS = [("1 Mo", "1M", 1 / 12), ("1.5 Month", "6W", 1.5 / 12), ("2 Mo", "2M", 2 / 12), ("3 Mo", "3M", 0.25),
+          ("4 Mo", "4M", 4 / 12), ("6 Mo", "6M", 0.5), ("1 Yr", "1Y", 1), ("2 Yr", "2Y", 2), ("3 Yr", "3Y", 3),
+          ("5 Yr", "5Y", 5), ("7 Yr", "7Y", 7), ("10 Yr", "10Y", 10), ("20 Yr", "20Y", 20), ("30 Yr", "30Y", 30)]
+
+
+def treasury_curve_year(year: int):
+    url = (f"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/"
+           f"daily-treasury-rates.csv/{year}/all")
+    r = get(url, "treasury", params={"type": "daily_treasury_yield_curve",
+                                     "field_tdr_date_value": str(year), "page": "", "_format": "csv"},
+            tries=3, timeout=40)
+    if not r:
+        return None
+    rows = {}
+    rd = csv.DictReader(io.StringIO(r.text))
+    for row in rd:
+        try:
+            d = datetime.strptime(row.get("Date", ""), "%m/%d/%Y").date().isoformat()
+        except ValueError:
+            continue
+        rows[d] = {short: fnum(row.get(col)) for col, short, _ in TENORS}
+    return rows or None
+
+
+# ------------------------------------------------------------------ crypto (Coinbase, public)
+def coinbase(product: str):
+    r = get(f"https://api.exchange.coinbase.com/products/{product}/stats", "coinbase", tries=2)
+    if not r:
+        return None
+    try:
+        d = r.json()
+        last, open_ = fnum(d.get("last")), fnum(d.get("open"))
+        if last is None:
+            return None
+        return {"price": last, "prev": open_, "time": int(time.time()), "spark": [], "src": "coinbase",
+                "note": "24h change"}
+    except ValueError:
+        return None
+
+
+# ------------------------------------------------------------------ Earnings calendars
+def nasdaq_earnings(day: date):
+    r = get("https://api.nasdaq.com/api/calendar/earnings", "nasdaq",
+            params={"date": day.isoformat()},
+            headers={"Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
+                     "Referer": "https://www.nasdaq.com/"}, tries=2, timeout=20)
+    if not r:
+        return None
+    try:
+        rows = ((r.json().get("data") or {}).get("rows")) or []
+    except ValueError:
+        note("nasdaq", False, "bad json")
+        return None
+    out = []
+    for x in rows:
+        t = (x.get("time") or "")
+        when = "bmo" if "pre" in t else "amc" if "after" in t else ""
+        out.append({"symbol": (x.get("symbol") or "").strip().upper(), "name": x.get("name") or "",
+                    "when": when, "eps_est": fnum(x.get("epsForecast")), "n_est": fnum(x.get("noOfEsts")),
+                    "eps_ly": fnum(x.get("lastYearEPS")), "mcap": fnum(x.get("marketCap")),
+                    "fq": x.get("fiscalQuarterEnding") or ""})
+    return out
+
+
+def finnhub_earnings(start: date, end: date):
+    key = os.environ.get("FINNHUB_API_KEY", "").strip()
+    if not key:
+        return None
+    r = get("https://finnhub.io/api/v1/calendar/earnings", "finnhub",
+            params={"from": start.isoformat(), "to": end.isoformat(), "token": key}, tries=2, timeout=30)
+    if not r:
+        return None
+    try:
+        rows = r.json().get("earningsCalendar") or []
+    except ValueError:
+        return None
+    out = []
+    for x in rows:
+        h = (x.get("hour") or "").lower()
+        out.append({"date": x.get("date"), "symbol": (x.get("symbol") or "").upper(), "name": "",
+                    "when": h if h in ("bmo", "amc") else "", "eps_est": fnum(x.get("epsEstimate")),
+                    "rev_est": fnum(x.get("revenueEstimate")), "mcap": None, "fq": f"Q{x.get('quarter')} {x.get('year')}"})
+    return out
+
+
+# ------------------------------------------------------------------ Official calendars
+def bls_ics(contact: str):
+    for ua in (UA, f"FMD market dashboard ({contact})"):
+        r = get("https://www.bls.gov/schedule/news_release/bls.ics", "bls",
+                headers={"User-Agent": ua, "Accept": "text/calendar,*/*"}, tries=1, timeout=25)
+        if r and "BEGIN:VCALENDAR" in r.text:
+            return parse_ics(r.text)
+    return None
+
+
+def parse_ics(text: str):
+    text = re.sub(r"\r?\n[ \t]", "", text)  # unfold lines
+    out = []
+    for block in text.split("BEGIN:VEVENT")[1:]:
+        summ = re.search(r"^SUMMARY[^:]*:(.*)$", block, re.M)
+        dts = re.search(r"^DTSTART([^:]*):(\d{8})(?:T(\d{4})\d{0,2}(Z?))?", block, re.M)
+        if not (summ and dts):
+            continue
+        ymd, hm, z = dts.group(2), dts.group(3), dts.group(4)
+        d = f"{ymd[:4]}-{ymd[4:6]}-{ymd[6:]}"
+        t = None
+        if hm:
+            if z:  # UTC -> Eastern
+                x = datetime(int(ymd[:4]), int(ymd[4:6]), int(ymd[6:]), int(hm[:2]), int(hm[2:]),
+                             tzinfo=timezone.utc).astimezone(ET)
+                d, t = x.date().isoformat(), x.strftime("%H:%M")
+            else:
+                t = f"{hm[:2]}:{hm[2:]}"
+        out.append({"date": d, "time": t, "summary": summ.group(1).strip().replace("\\,", ",")})
+    return out
+
+
+def fed_calendar():
+    r = get("https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm", "fed", tries=2, timeout=30)
+    if not r:
+        return None
+    html = r.text
+    months = {m: i for i, m in enumerate(["January", "February", "March", "April", "May", "June", "July",
+                                          "August", "September", "October", "November", "December"], 1)}
+    out = []
+    parts = re.split(r">\s*(\d{4}) FOMC Meetings\s*<", html)
+    for i in range(1, len(parts) - 1, 2):
+        year = int(parts[i])
+        body = parts[i + 1]
+        for m, d in re.findall(r'fomc-meeting__month[^>]*>\s*(?:<strong>)?\s*([A-Za-z/]+)\s*(?:</strong>)?.*?'
+                               r'fomc-meeting__date[^>]*>\s*([0-9\-*()A-Za-z ]+?)\s*<', body, re.S):
+            mm = m.split("/")[-1]
+            if mm not in months:
+                continue
+            days = re.findall(r"\d+", d)
+            if not days:
+                continue
+            day2 = int(days[-1])
+            mon = months[mm]
+            out.append({"date": f"{year}-{mon:02d}-{day2:02d}", "sep": "*" in d,
+                        "unscheduled": "unscheduled" in d.lower() or "notation" in d.lower()})
+    return out or None
+
+
+def treasury_auctions():
+    r = get("https://www.treasurydirect.gov/TA_WS/securities/upcoming", "treasurydirect",
+            params={"format": "json"}, tries=2, timeout=30)
+    if not r:
+        return None
+    try:
+        rows = r.json()
+    except ValueError:
+        return None
+    out = []
+    for x in rows or []:
+        typ = x.get("securityType") or ""
+        term = x.get("securityTerm") or ""
+        if typ not in ("Note", "Bond", "TIPS") and "TIPS" not in (x.get("type") or ""):
+            continue
+        d = (x.get("auctionDate") or "")[:10]
+        if d:
+            out.append({"date": d, "term": term, "type": typ, "tips": x.get("inflationIndexSecurity") == "Yes",
+                        "reopening": x.get("reopening") == "Yes", "amount": fnum(x.get("offeringAmount"))})
+    return out
+
+
+# ------------------------------------------------------------------ News
+def rss(url: str, src: str, limit: int = 30):
+    r = get(url, src, tries=2, timeout=20)
+    if not r:
+        return []
+    try:
+        root = ET_XML.fromstring(r.content)
+    except ET_XML.ParseError:
+        note(src, False, "bad xml")
+        return []
+    out = []
+    for it in root.iter("item"):
+        title = (it.findtext("title") or "").strip()
+        link = (it.findtext("link") or "").strip()
+        pub = it.findtext("pubDate") or ""
+        ts = None
+        try:
+            from email.utils import parsedate_to_datetime
+            ts = int(parsedate_to_datetime(pub).timestamp())
+        except (TypeError, ValueError, IndexError):
+            pass
+        source = it.findtext("source") or ""
+        if title and link:
+            out.append({"title": title, "url": link, "ts": ts, "source": source.strip()})
+        if len(out) >= limit:
+            break
+    return out
+
+
+def hn_front():
+    r = get("https://hn.algolia.com/api/v1/search", "hackernews", params={"tags": "front_page", "hitsPerPage": 40})
+    if r:
+        try:
+            out = []
+            for h in r.json().get("hits", []):
+                out.append({"title": h.get("title"), "url": h.get("url") or f"https://news.ycombinator.com/item?id={h.get('objectID')}",
+                            "comments_url": f"https://news.ycombinator.com/item?id={h.get('objectID')}",
+                            "points": h.get("points"), "comments": h.get("num_comments"),
+                            "ts": h.get("created_at_i"), "source": "Hacker News"})
+            if out:
+                return out
+        except ValueError:
+            pass
+    items = rss("https://news.ycombinator.com/rss", "hackernews")
+    for x in items:
+        x["source"] = "Hacker News"
+    return items
+
+
+# ------------------------------------------------------------------ Sift (S&P 500 universe)
+def sift_csv(base: str, name: str):
+    r = get(base.rstrip("/") + "/" + name, "sift", tries=2, timeout=40)
+    if not r:
+        return None
+    return list(csv.DictReader(io.StringIO(r.text)))
+
+
+def now_et() -> datetime:
+    return datetime.now(timezone.utc).astimezone(ET)

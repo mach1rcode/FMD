@@ -1,0 +1,60 @@
+name: Data
+
+on:
+  schedule:
+    - cron: "4,19,34,49 * * * *"   # about every 15 minutes (GitHub can start runs a few minutes late)
+  push:
+    branches: [main]
+    paths: ["pipeline/**", "config/**", "briefs/**", ".github/workflows/data.yml"]
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Parts to refresh now (comma list: market, rates, macro, calendar, earnings, breadth, news; or all)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: data
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: pipeline/requirements.txt
+
+      - run: pip install -r pipeline/requirements.txt
+
+      - name: Check the alert and calendar logic
+        run: python tests/test_alerts.py && python tests/test_calendar.py
+
+      - name: Get the last data
+        run: |
+          mkdir -p prev
+          if git fetch --depth 1 origin data 2>/dev/null; then git archive FETCH_HEAD | tar -x -C prev; fi
+
+      - name: Build
+        env:
+          PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
+          PUSH_CONFIG_2: ${{ secrets.PUSH_CONFIG_2 }}
+          PUSH_CONFIG_3: ${{ secrets.PUSH_CONFIG_3 }}
+          FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+        run: python pipeline/build.py --prev prev --out out --force "${{ github.event.inputs.force }}"
+
+      - name: Publish to the data branch
+        run: |
+          cd out
+          git init -q -b data
+          git add -A
+          git -c user.name="fmd-bot" -c user.email="actions@users.noreply.github.com" commit -qm "Data $(date -u +%FT%TZ)"
+          git push -qf "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}" data

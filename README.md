@@ -1,1 +1,98 @@
-# FMD
+# FMD — Financial Markets Dashboard
+
+One landing page for the markets: indices, futures, volatility, dealer gamma, sectors, breadth, the yield curve, the Fed, macro data, an events calendar, the morning Market Structure Brief, news, and push alerts. It also opens Sift, and has tabs for Outlast and the tax app.
+
+Open: https://mach1rcode.github.io/FMD/
+
+## Tabs
+
+| Tab | What it shows |
+|---|---|
+| Home | Index tiles, futures (outside the session), cross-asset strip, the latest brief (regime, score, top 3, live SPX triggers), next events with a countdown, market structure (gamma, VIX curve, expected move), sectors, breadth, rates, macro, headlines |
+| Markets | All instruments; technicals (6-month chart, 50/200-day averages, the brief's support and resistance, RSI, cross status); VIX term structure and dealer gamma for SPX and QQQ; sectors by period; S&P 500 breadth and movers |
+| Rates & Macro | Treasury yield curve (now, 1 week, 1 month, 1 year ago), 2s10s and 3m10y, 2-yr and 10-yr, the Fed (target range, effective rate, 2-yr vs target, SEP median), and FRED series for inflation, labor, growth, credit and liquidity |
+| Calendar | Economic releases, FOMC, earnings, option and VIX expiries, Treasury auctions, holidays. Filter by type, importance or ticker. A bell marks items that send an alert |
+| Brief | Each morning brief: regime, score, top 3, live triggers, scenarios, snapshot levels with live prices, scorecard, changes, and the full email |
+| News | Yahoo Finance and Hacker News |
+| Sift | The Sift screener, inside the dashboard |
+| Outlast, Tax | Placeholders. Put a web address in Settings › Apps to open the app here |
+
+## Add to an iPhone Home Screen
+
+1. Open the link above in Safari.
+2. Tap Share, then "Add to Home Screen".
+3. Open FMD from the Home Screen. Push alerts work only from there.
+
+## Push alerts (one-time setup, about 2 minutes)
+
+1. In FMD (from the Home Screen), tap the bell, then "Turn on alerts". Allow notifications.
+2. Tap "Copy code".
+3. On GitHub, open FMD › Settings › Secrets and variables › Actions › New repository secret. Name: `PUSH_CONFIG`. Value: the code. Save.
+4. In about 15 minutes, you get the alert "FMD alerts are on".
+
+For a second device, use `PUSH_CONFIG_2` (and `PUSH_CONFIG_3`).
+
+The phone makes its own key pair. The code holds the private key, so keep it only in the secret.
+
+What you get (edit `config/alerts.json` to change it):
+
+- 8:00pm, Sunday to Thursday: tomorrow's key events and earnings.
+- 7:35am on trading days: the brief's regime and score, today's events, and the SPX expected move.
+- About 30 minutes before ★★★ releases (CPI, jobs, PCE, GDP advance, FOMC) and before key after-close earnings.
+- Release results when FRED posts them (CPI, jobs, PCE, GDP).
+- During the session: an asset trades through a trigger in today's brief, VIX crosses 20 or 30, or the S&P 500 moves 2%.
+- No alerts from 10:00pm to 6:30am.
+
+GitHub can start scheduled runs some minutes late. For this reason the "soon" alerts have a 30-minute lead.
+
+The Calendar tab also has a calendar feed (`calendar.ics`) for the iPhone Calendar app.
+
+## How the data works
+
+`.github/workflows/data.yml` runs about every 15 minutes. It reads the last data from the `data` branch, refreshes each part on its own schedule, sends due alerts, and pushes the new files to the `data` branch. The app reads the files from `raw.githubusercontent.com/mach1rcode/FMD/data/`.
+
+| Part | Sources | Refresh |
+|---|---|---|
+| Quotes and technicals | Yahoo Finance; Cboe delayed quotes; FRED and Coinbase as backups | Every run from 4:00am to 8:15pm ET on trading days, else hourly. History after the close |
+| Dealer gamma | Cboe delayed SPX and QQQ option chains (model estimate) | Every run in the session |
+| Yield curve | U.S. Treasury daily par yield curve (FRED as backup) | Every 2 hours |
+| Fed and macro | FRED | Every 6 hours, and every run from 8:25 to 11:30am ET (release window) |
+| Calendar | Seed file of official dates (`config/calendar_seed.json`); live BLS calendar, Fed FOMC page and TreasuryDirect auctions when they answer; rules for expiries, claims and ISM | Hourly; live sources twice a day |
+| Earnings | Nasdaq earnings calendar (Finnhub if `FINNHUB_API_KEY` is set) | Every 6 hours |
+| Breadth | Daily closes of S&P 500 members (member list, sectors and market caps from Sift) | Once a day after the close |
+| News | Yahoo Finance RSS, Hacker News (Algolia API) | Every run |
+| Brief | `briefs/YYYY-MM-DD.html` and `.json`, written by the 7:04am "Daily Market Structure Brief" task | When a brief arrives |
+
+The gamma model assumes dealers are long calls and short puts. GEX per 1% move = gamma × open interest × 100 × spot² × 1%. The flip is where the net gamma profile crosses zero. Paid providers use other models, so their levels differ.
+
+Settings › Data status in the app shows when each part ran, and which sources worked.
+
+### Optional
+
+- `FINNHUB_API_KEY` (repository secret): a free Finnhub key, if the Nasdaq earnings calendar stops working.
+- `config/settings.json`: earnings list size, key earnings tickers, the price proxy, contact email.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | The app (one file, no build step) |
+| `sw.js`, `manifest.json`, `icons/` | Home Screen app and push alerts |
+| `pipeline/build.py` | Runs the data job |
+| `pipeline/sources.py` | All downloads |
+| `pipeline/market.py` | Quotes, technicals, VIX curve, dealer gamma |
+| `pipeline/macro.py` | Yield curve, Fed, FRED series |
+| `pipeline/calendar_build.py` | Calendar and the `.ics` feed |
+| `pipeline/breadth.py` | S&P 500 breadth |
+| `pipeline/news.py` | Headlines |
+| `pipeline/briefs.py` | Brief index, and a parser for briefs that have only HTML |
+| `pipeline/alerts.py` | Push alert rules and sending |
+| `config/` | Alert rules, settings, official release dates |
+| `briefs/` | Morning briefs |
+| `tests/` | Checks for alerts, calendar rules and the brief parser; `fake_build.py` makes sample data for previews |
+
+Preview with sample data: `python tests/fake_build.py --out sample`, then serve the folder and open `index.html?data=sample/`.
+
+---
+
+Lott & Partners. For internal research purposes only. Not a recommendation.

@@ -1,0 +1,1395 @@
+{
+ "_about": "Official release dates, checked Dec 16, 2026. Sources: Federal Reserve (FOMC 2027, revised Nov 12, 2026), BLS 2027 schedule (Oct 9, 2026), BEA 2027 schedule, OMB 2027 PFEI schedule (Census, Fed G.17), NYSE Group holiday calendar. The pipeline adds live data from BLS, the Fed and TreasuryDirect when those sites answer.",
+ "events": [
+  {
+   "date": "2026-12-16",
+   "time": "08:30",
+   "title": "Retail sales (Nov)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2026-12-16",
+   "time": "09:15",
+   "title": "Industrial production (Nov)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2026-12-23",
+   "time": "08:30",
+   "title": "GDP Q3 (third estimate)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2026-12-23",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Nov)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2026-12-30",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-01-05",
+   "time": "10:00",
+   "title": "JOLTS job openings (Nov)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-01-08",
+   "time": "08:30",
+   "title": "Jobs report (Dec)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-01-13",
+   "time": "08:30",
+   "title": "CPI (Dec)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-01-14",
+   "time": "08:30",
+   "title": "PPI (Dec)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-01-15",
+   "time": "08:30",
+   "title": "Retail sales (Dec)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-01-15",
+   "time": "09:15",
+   "title": "Industrial production (Dec)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-01-20",
+   "time": "08:30",
+   "title": "Housing starts (Dec)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-01-27",
+   "time": "08:30",
+   "title": "Durable goods (Dec)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-01-27",
+   "time": "10:00",
+   "title": "New home sales (Dec)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-01-27",
+   "time": "14:00",
+   "title": "FOMC decision",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-01-27",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-01-28",
+   "time": "08:30",
+   "title": "GDP Q4 (advance)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-01-28",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Dec)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-01-29",
+   "time": "08:30",
+   "title": "Employment Cost Index (Q4)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-02-02",
+   "time": "10:00",
+   "title": "JOLTS job openings (Dec)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-02-05",
+   "time": "08:30",
+   "title": "Jobs report (Jan)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-02-11",
+   "time": "08:30",
+   "title": "CPI (Jan)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-02-12",
+   "time": "08:30",
+   "title": "PPI (Jan)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-02-17",
+   "time": "08:30",
+   "title": "Retail sales (Jan)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-02-17",
+   "time": "09:15",
+   "title": "Industrial production (Jan)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-02-17",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-02-18",
+   "time": "08:30",
+   "title": "Housing starts (Jan)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-02-24",
+   "time": "10:00",
+   "title": "New home sales (Jan)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-02-25",
+   "time": "08:30",
+   "title": "GDP Q4 (second)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-02-25",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Jan)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-02-25",
+   "time": "08:30",
+   "title": "Durable goods (Jan)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-03-05",
+   "time": "08:30",
+   "title": "Jobs report (Feb)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-03-09",
+   "time": "10:00",
+   "title": "JOLTS job openings (Jan)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-03-10",
+   "time": "08:30",
+   "title": "CPI (Feb)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-03-12",
+   "time": "08:30",
+   "title": "PPI (Feb)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-03-15",
+   "time": "09:15",
+   "title": "Industrial production (Feb)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-03-16",
+   "time": "08:30",
+   "title": "Retail sales (Feb)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-03-17",
+   "time": "08:30",
+   "title": "Housing starts (Feb)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-03-17",
+   "time": "14:00",
+   "title": "FOMC decision + projections (SEP)",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-03-17",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-03-23",
+   "time": "10:00",
+   "title": "New home sales (Feb)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-03-25",
+   "time": "08:30",
+   "title": "Durable goods (Feb)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-03-30",
+   "time": "10:00",
+   "title": "JOLTS job openings (Feb)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-03-31",
+   "time": "08:30",
+   "title": "GDP Q4 (third)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-03-31",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Feb)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-04-02",
+   "time": "08:30",
+   "title": "Jobs report (Mar)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-04-07",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-04-13",
+   "time": "08:30",
+   "title": "CPI (Mar)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-04-14",
+   "time": "08:30",
+   "title": "PPI (Mar)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-04-15",
+   "time": "09:15",
+   "title": "Industrial production (Mar)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-04-16",
+   "time": "08:30",
+   "title": "Retail sales (Mar)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-04-20",
+   "time": "08:30",
+   "title": "Housing starts (Mar)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-04-23",
+   "time": "10:00",
+   "title": "New home sales (Mar)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-04-27",
+   "time": "08:30",
+   "title": "Durable goods (Mar)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-04-28",
+   "time": "14:00",
+   "title": "FOMC decision",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-04-28",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-04-29",
+   "time": "08:30",
+   "title": "GDP Q1 (advance)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-04-29",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Mar)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-04-30",
+   "time": "08:30",
+   "title": "Employment Cost Index (Q1)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-05-04",
+   "time": "10:00",
+   "title": "JOLTS job openings (Mar)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-05-07",
+   "time": "08:30",
+   "title": "Jobs report (Apr)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-05-12",
+   "time": "08:30",
+   "title": "CPI (Apr)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-05-13",
+   "time": "08:30",
+   "title": "PPI (Apr)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-05-14",
+   "time": "08:30",
+   "title": "Retail sales (Apr)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-05-17",
+   "time": "09:15",
+   "title": "Industrial production (Apr)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-05-18",
+   "time": "08:30",
+   "title": "Housing starts (Apr)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-05-19",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-05-25",
+   "time": "10:00",
+   "title": "New home sales (Apr)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-05-27",
+   "time": "08:30",
+   "title": "GDP Q1 (second)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-05-27",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Apr)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-05-27",
+   "time": "08:30",
+   "title": "Durable goods (Apr)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-06-02",
+   "time": "10:00",
+   "title": "JOLTS job openings (Apr)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-06-04",
+   "time": "08:30",
+   "title": "Jobs report (May)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-06-09",
+   "time": "14:00",
+   "title": "FOMC decision + projections (SEP)",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-06-09",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-06-10",
+   "time": "08:30",
+   "title": "CPI (May)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-06-11",
+   "time": "08:30",
+   "title": "PPI (May)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-06-16",
+   "time": "08:30",
+   "title": "Retail sales (May)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-06-16",
+   "time": "09:15",
+   "title": "Industrial production (May)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-06-17",
+   "time": "08:30",
+   "title": "Housing starts (May)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-06-24",
+   "time": "10:00",
+   "title": "New home sales (May)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-06-25",
+   "time": "08:30",
+   "title": "GDP Q1 (third)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-06-25",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (May)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-06-25",
+   "time": "08:30",
+   "title": "Durable goods (May)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-06-29",
+   "time": "10:00",
+   "title": "JOLTS job openings (May)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-06-30",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-07-02",
+   "time": "08:30",
+   "title": "Jobs report (Jun)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-07-14",
+   "time": "08:30",
+   "title": "CPI (Jun)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-07-15",
+   "time": "08:30",
+   "title": "PPI (Jun)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-07-16",
+   "time": "08:30",
+   "title": "Retail sales (Jun)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-07-16",
+   "time": "09:15",
+   "title": "Industrial production (Jun)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-07-20",
+   "time": "08:30",
+   "title": "Housing starts (Jun)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-07-26",
+   "time": "10:00",
+   "title": "New home sales (Jun)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-07-28",
+   "time": "08:30",
+   "title": "Durable goods (Jun)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-07-28",
+   "time": "14:00",
+   "title": "FOMC decision",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-07-28",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-07-29",
+   "time": "08:30",
+   "title": "GDP Q2 (advance)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-07-29",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Jun)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-07-30",
+   "time": "08:30",
+   "title": "Employment Cost Index (Q2)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-08-03",
+   "time": "10:00",
+   "title": "JOLTS job openings (Jun)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-08-06",
+   "time": "08:30",
+   "title": "Jobs report (Jul)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-08-10",
+   "time": "08:30",
+   "title": "PPI (Jul)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-08-11",
+   "time": "08:30",
+   "title": "CPI (Jul)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-08-16",
+   "time": "08:30",
+   "title": "Retail sales (Jul)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-08-17",
+   "time": "08:30",
+   "title": "Housing starts (Jul)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-08-17",
+   "time": "09:15",
+   "title": "Industrial production (Jul)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-08-18",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-08-24",
+   "time": "10:00",
+   "title": "New home sales (Jul)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-08-25",
+   "time": "08:30",
+   "title": "GDP Q2 (second)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-08-25",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Jul)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-08-25",
+   "time": "08:30",
+   "title": "Durable goods (Jul)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-08-31",
+   "time": "10:00",
+   "title": "JOLTS job openings (Jul)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-09-03",
+   "time": "08:30",
+   "title": "Jobs report (Aug)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-09-10",
+   "time": "08:30",
+   "title": "PPI (Aug)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-09-14",
+   "time": "08:30",
+   "title": "CPI (Aug)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-09-15",
+   "time": "14:00",
+   "title": "FOMC decision + projections (SEP)",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-09-15",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-09-16",
+   "time": "08:30",
+   "title": "Retail sales (Aug)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-09-16",
+   "time": "09:15",
+   "title": "Industrial production (Aug)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-09-21",
+   "time": "08:30",
+   "title": "Housing starts (Aug)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-09-24",
+   "time": "10:00",
+   "title": "New home sales (Aug)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-09-27",
+   "time": "08:30",
+   "title": "Durable goods (Aug)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-09-30",
+   "time": "08:30",
+   "title": "GDP Q2 (third)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-09-30",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Aug)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-10-05",
+   "time": "10:00",
+   "title": "JOLTS job openings (Aug)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-10-06",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-10-08",
+   "time": "08:30",
+   "title": "Jobs report (Sep)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-10-14",
+   "time": "08:30",
+   "title": "CPI (Sep)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-10-15",
+   "time": "08:30",
+   "title": "PPI (Sep)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-10-15",
+   "time": "08:30",
+   "title": "Retail sales (Sep)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-10-18",
+   "time": "09:15",
+   "title": "Industrial production (Sep)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-10-19",
+   "time": "08:30",
+   "title": "Housing starts (Sep)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-10-26",
+   "time": "10:00",
+   "title": "New home sales (Sep)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-10-27",
+   "time": null,
+   "title": "FOMC meeting (strategy review; no policy decision)",
+   "cat": "fed",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-10-27",
+   "time": "08:30",
+   "title": "Durable goods (Sep)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-10-28",
+   "time": "08:30",
+   "title": "GDP Q3 (advance)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-10-28",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Sep)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-10-29",
+   "time": "08:30",
+   "title": "Employment Cost Index (Q3)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-11-02",
+   "time": "10:00",
+   "title": "JOLTS job openings (Sep)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-11-05",
+   "time": "08:30",
+   "title": "Jobs report (Oct)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-11-10",
+   "time": "08:30",
+   "title": "CPI (Oct)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-11-12",
+   "time": "08:30",
+   "title": "PPI (Oct)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-11-16",
+   "time": "08:30",
+   "title": "Retail sales (Oct)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-11-17",
+   "time": "08:30",
+   "title": "Housing starts (Oct)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-11-17",
+   "time": "09:15",
+   "title": "Industrial production (Oct)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-11-17",
+   "time": "14:00",
+   "title": "FOMC decision + projections (SEP)",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-11-17",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-11-24",
+   "time": "08:30",
+   "title": "GDP Q3 (second)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-11-24",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Oct)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-11-24",
+   "time": "08:30",
+   "title": "Durable goods (Oct)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-11-24",
+   "time": "10:00",
+   "title": "New home sales (Oct)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-12-01",
+   "time": "10:00",
+   "title": "JOLTS job openings (Oct)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-12-03",
+   "time": "08:30",
+   "title": "Jobs report (Nov)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-12-08",
+   "time": "14:00",
+   "title": "FOMC minutes",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve",
+   "note": "3 weeks after the meeting"
+  },
+  {
+   "date": "2027-12-10",
+   "time": "08:30",
+   "title": "CPI (Nov)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-12-15",
+   "time": "08:30",
+   "title": "PPI (Nov)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BLS"
+  },
+  {
+   "date": "2027-12-15",
+   "time": "08:30",
+   "title": "Retail sales (Nov)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "Census"
+  },
+  {
+   "date": "2027-12-16",
+   "time": "08:30",
+   "title": "Housing starts (Nov)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-12-16",
+   "time": "09:15",
+   "title": "Industrial production (Nov)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2027-12-22",
+   "time": "08:30",
+   "title": "GDP Q3 (third)",
+   "cat": "econ",
+   "imp": 2,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-12-22",
+   "time": "08:30",
+   "title": "PCE inflation / personal income (Nov)",
+   "cat": "econ",
+   "imp": 3,
+   "src": "BEA"
+  },
+  {
+   "date": "2027-12-22",
+   "time": "08:30",
+   "title": "Durable goods (Nov)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2027-12-22",
+   "time": "10:00",
+   "title": "New home sales (Nov)",
+   "cat": "econ",
+   "imp": 1,
+   "src": "Census"
+  },
+  {
+   "date": "2028-01-26",
+   "time": "14:00",
+   "title": "FOMC decision",
+   "cat": "fed",
+   "imp": 3,
+   "src": "Federal Reserve"
+  },
+  {
+   "date": "2028-01-26",
+   "time": "14:30",
+   "title": "Fed Chair press conference",
+   "cat": "fed",
+   "imp": 2,
+   "src": "Federal Reserve"
+  }
+ ],
+ "holidays": [
+  {
+   "date": "2026-12-25",
+   "name": "Christmas Day"
+  },
+  {
+   "date": "2027-01-01",
+   "name": "New Year's Day"
+  },
+  {
+   "date": "2027-01-18",
+   "name": "Martin Luther King Jr. Day"
+  },
+  {
+   "date": "2027-02-15",
+   "name": "Washington's Birthday"
+  },
+  {
+   "date": "2027-03-26",
+   "name": "Good Friday"
+  },
+  {
+   "date": "2027-05-31",
+   "name": "Memorial Day"
+  },
+  {
+   "date": "2027-06-18",
+   "name": "Juneteenth (observed)"
+  },
+  {
+   "date": "2027-07-05",
+   "name": "Independence Day (observed)"
+  },
+  {
+   "date": "2027-09-06",
+   "name": "Labor Day"
+  },
+  {
+   "date": "2027-11-25",
+   "name": "Thanksgiving Day"
+  },
+  {
+   "date": "2027-12-24",
+   "name": "Christmas Day (observed)"
+  },
+  {
+   "date": "2028-01-17",
+   "name": "Martin Luther King Jr. Day"
+  }
+ ],
+ "early_closes": [
+  {
+   "date": "2026-12-24",
+   "name": "NYSE closes at 1:00 pm",
+   "close": "13:00"
+  },
+  {
+   "date": "2027-11-26",
+   "name": "NYSE closes at 1:00 pm (day after Thanksgiving)",
+   "close": "13:00"
+  }
+ ]
+}
