@@ -25,8 +25,22 @@ S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
 _lock = threading.Lock()
 BREAKER: dict[str, int] = {}        # consecutive hard failures per source
-MAX_CONSEC = {"yahoo": 10, "cboe": 8, "fred": 8}
+MAX_CONSEC = {"yahoo": 6, "cboe": 6, "fred": 3, "cboe_options": 3, "pdg_proxy": 12, "nasdaq_hist": 8}
 DEADLINE = {"t": None}               # set by build.py; no new requests after this time
+RELAY = {"url": "", "key": "", "ok": False}   # FMD Cloudflare relay (worker/fmd-relay.js)
+RELAY_FIRST = {"yahoo", "cboe", "cboe_options", "fred", "yahoo_rss", "bls"}  # sites that refuse GitHub's servers
+
+
+def relay_check():
+    if not RELAY["url"]:
+        return {"configured": False}
+    try:
+        r = S.get(RELAY["url"].rstrip("/") + "/health", timeout=(5, 10))
+        RELAY["ok"] = r.status_code == 200 and '"ok":true' in r.text.replace(" ", "")
+        return {"configured": True, "ok": RELAY["ok"], "code": r.status_code}
+    except requests.RequestException as e:
+        RELAY["ok"] = False
+        return {"configured": True, "ok": False, "error": type(e).__name__}
 
 
 def note(src: str, ok: bool, err: str | None = None, secs: float = 0.0):
@@ -65,6 +79,12 @@ def get(url, src, *, params=None, headers=None, timeout=(6, 20), tries=2, pause=
     err, hard = None, False
     t0 = time.time()
     cap = max_secs or (150 if "/options/" in url else 40)
+    if RELAY["ok"] and src in RELAY_FIRST:
+        full = requests.Request("GET", url, params=params).prepare().url
+        params = {"url": full}
+        if RELAY["key"]:
+            params["key"] = RELAY["key"]
+        url, headers = RELAY["url"].rstrip("/") + "/", None
     for i in range(tries):
         try:
             r = S.get(url, params=params, headers=headers, timeout=timeout, stream=True)
@@ -178,12 +198,122 @@ def yahoo_intraday(sym: str, prepost: bool = True):
     return {"price": price, "prev": prev, "time": t, "spark": spark, "src": "yahoo"}
 
 
+# ------------------------------------------------------------------ PDG Cloudflare Worker (Yahoo via Cloudflare)
+PROXY = {"url": ""}
+
+
+def _raw(v):
+    if isinstance(v, dict):
+        return fnum(v.get("raw"))
+    return fnum(v)
+
+
+def pdg_quote(sym: str):
+    """Yahoo quote summary through the PDG worker: price, previous close, 50/200-day averages, 52-week range,
+    plus monthly closes from its chart."""
+    base = PROXY["url"].rstrip("/")
+    if not base:
+        return None
+    _yh_wait(0.6)
+    r = get(f"{base}/", "pdg_proxy", params={"symbol": sym}, tries=2, timeout=(6, 30))
+    if not r:
+        return None
+    try:
+        d = r.json()
+    except ValueError:
+        note("pdg_proxy", False, f"bad json {sym}")
+        return None
+    res = (((d.get("quote") or {}).get("quoteSummary") or {}).get("result") or [None])[0] or {}
+    pr, sd = res.get("price") or {}, res.get("summaryDetail") or {}
+    price = _raw(pr.get("regularMarketPrice"))
+    if price is None:
+        note("pdg_proxy", False, f"no price {sym}")
+        return None
+    prev = _raw(pr.get("regularMarketPreviousClose")) or _raw(sd.get("previousClose"))
+    t = _raw(pr.get("regularMarketTime"))
+    state = pr.get("marketState") or ""
+    # outside the regular session, use the pre/post price when Yahoo has one
+    for k, st in (("preMarketPrice", "PRE"), ("postMarketPrice", "POST")):
+        v = _raw(pr.get(k))
+        if v and state.startswith(st):
+            price = v
+            t = _raw(pr.get(k.replace("Price", "Time"))) or t
+    q = {"price": price, "prev": prev, "time": int(t) if t else None, "spark": [], "src": "yahoo via PDG worker",
+         "ma50": _raw(sd.get("fiftyDayAverage")), "ma200": _raw(sd.get("twoHundredDayAverage")),
+         "hi52": _raw(sd.get("fiftyTwoWeekHigh")), "lo52": _raw(sd.get("fiftyTwoWeekLow"))}
+    ch = (((d.get("dividends") or {}).get("chart") or {}).get("result") or [None])[0] or {}
+    ts = ch.get("timestamp") or []
+    cl = (((ch.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+    q["monthly"] = [(datetime.fromtimestamp(a, ET).date().isoformat(), float(b)) for a, b in zip(ts, cl) if b is not None][-30:]
+    return q
+
+
+# ------------------------------------------------------------------ Nasdaq (quotes and daily history)
+NASDAQ_HDR = {"Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
+              "Referer": "https://www.nasdaq.com/"}
+
+
+def nasdaq_hist(sym: str, assetclass: str, days: int = 760):
+    frm = (date.today() - timedelta(days=days)).isoformat()
+    r = get(f"https://api.nasdaq.com/api/quote/{quote(sym)}/historical", "nasdaq_hist",
+            params={"assetclass": assetclass, "fromdate": frm, "todate": date.today().isoformat(), "limit": 9999},
+            headers=NASDAQ_HDR, tries=2, timeout=(6, 25))
+    if not r:
+        return None
+    try:
+        rows = ((((r.json().get("data") or {}).get("tradesTable")) or {}).get("rows")) or []
+    except (ValueError, AttributeError):
+        return None
+    out = []
+    for x in rows:
+        try:
+            d = datetime.strptime(x.get("date", ""), "%m/%d/%Y").date().isoformat()
+        except ValueError:
+            continue
+        c = fnum(x.get("close"))
+        if c is not None:
+            out.append((d, c))
+    out.sort()
+    return out or None
+
+
+# ------------------------------------------------------------------ probes (which routes work from this runner)
+def probes():
+    tests = {
+        "cboe_quote_hdr": (f"https://cdn.cboe.com/api/global/delayed_quotes/quotes/_SPX.json",
+                           {"Origin": "https://www.cboe.com", "Referer": "https://www.cboe.com/"}),
+        "cboe_options_hdr": (f"https://cdn.cboe.com/api/global/delayed_quotes/options/_VIX.json",
+                             {"Origin": "https://www.cboe.com", "Referer": "https://www.cboe.com/"}),
+        "fred_api_nokey": ("https://api.stlouisfed.org/fred/series/observations?series_id=DGS10&file_type=json", {}),
+        "fred_txt": ("https://fred.stlouisfed.org/data/DGS10.txt", {}),
+        "stooq": ("https://stooq.com/q/d/l/?s=%5Espx&i=d", {}),
+        "yahoo_spark": ("https://query2.finance.yahoo.com/v7/finance/spark?symbols=%5EGSPC&range=5d&interval=1d", {}),
+        "nasdaq_spx": ("https://api.nasdaq.com/api/quote/SPX/info?assetclass=index", NASDAQ_HDR),
+        "nasdaq_hist_spy": ("https://api.nasdaq.com/api/quote/SPY/historical?assetclass=etf&fromdate=2026-11-01&limit=50", NASDAQ_HDR),
+        "nasdaq_options": ("https://api.nasdaq.com/api/quote/AAPL/option-chain?assetclass=stocks&limit=5", NASDAQ_HDR),
+        "cnbc_quote": ("https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=.SPX&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json", {}),
+    }
+    if PROXY["url"]:
+        tests["pdg_proxy"] = (PROXY["url"].rstrip("/") + "/?symbol=%5EGSPC", {})
+    out = {}
+    for k, (u, h) in tests.items():
+        t0 = time.time()
+        try:
+            r = S.get(u, headers=h or None, timeout=(5, 12))
+            out[k] = {"code": r.status_code, "bytes": len(r.content), "secs": round(time.time() - t0, 1),
+                      "head": r.text[:120].replace("\n", " ")}
+        except requests.RequestException as e:
+            out[k] = {"error": type(e).__name__, "secs": round(time.time() - t0, 1)}
+    return out
+
+
 # ------------------------------------------------------------------ Cboe (delayed 15 min)
 CBOE = "https://cdn.cboe.com/api/global/delayed_quotes"
+CBOE_HDR = {"Origin": "https://www.cboe.com", "Referer": "https://www.cboe.com/"}
 
 
 def cboe_quote(sym: str):
-    r = get(f"{CBOE}/quotes/{sym}.json", "cboe", tries=2)
+    r = get(f"{CBOE}/quotes/{sym}.json", "cboe", tries=2, headers=CBOE_HDR)
     if not r:
         return None
     try:
@@ -207,7 +337,7 @@ def cboe_quote(sym: str):
 
 
 def cboe_daily(sym: str):
-    r = get(f"{CBOE}/charts/historical/{sym}.json", "cboe", tries=2, timeout=(6, 25))
+    r = get(f"{CBOE}/charts/historical/{sym}.json", "cboe", tries=2, timeout=(6, 25), headers=CBOE_HDR)
     if not r:
         return None
     try:
@@ -225,7 +355,7 @@ def cboe_daily(sym: str):
 
 
 def cboe_options(sym: str = "_SPX"):
-    r = get(f"{CBOE}/options/{sym}.json", "cboe_options", tries=2, timeout=(8, 90))
+    r = get(f"{CBOE}/options/{sym}.json", "cboe_options", tries=2, timeout=(8, 90), headers=CBOE_HDR)
     if not r:
         return None
     try:
@@ -293,6 +423,19 @@ def coinbase(product: str):
         return {"price": last, "prev": open_, "time": int(time.time()), "spark": [], "src": "coinbase",
                 "note": "24h change"}
     except ValueError:
+        return None
+
+
+def coinbase_daily(product: str):
+    r = get(f"https://api.exchange.coinbase.com/products/{product}/candles", "coinbase",
+            params={"granularity": 86400}, tries=2)
+    if not r:
+        return None
+    try:
+        rows = r.json()
+        out = sorted((datetime.fromtimestamp(x[0], timezone.utc).date().isoformat(), float(x[4])) for x in rows)
+        return out or None
+    except (ValueError, TypeError, IndexError):
         return None
 
 

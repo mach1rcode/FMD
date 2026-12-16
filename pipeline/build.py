@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import os
 import json
 import time
 import traceback
@@ -73,6 +74,11 @@ def main():
     settings = jload(ROOT / "config" / "settings.json", {})
     prefs = jload(ROOT / "config" / "alerts.json", {})
     state = jload(prev_dir / "state" / "state.json", {}) or {}
+    src.PROXY["url"] = os.environ.get("PRICE_PROXY_URL", "").strip() or settings.get("price_proxy", "")
+    src.RELAY["url"] = os.environ.get("RELAY_URL", "").strip() or settings.get("relay", "")
+    src.RELAY["key"] = os.environ.get("RELAY_KEY", "").strip()
+    report["relay"] = src.relay_check()
+    src.log(f"relay: {report['relay']}")
     fetched = state.setdefault("fetched", {})
     report = {"started": now.isoformat(), "parts": {}}
 
@@ -113,6 +119,13 @@ def main():
             return None
 
     new = dict(prev)
+
+    # ---------------- probes: which data routes work from this runner (every 6 hours)
+    if due("probes", 6) or "probes" in force:
+        pr = run("probes", src.probes)
+        if pr:
+            state["probes"] = pr
+    report["probes"] = state.get("probes")
 
     # ---------------- market (every run in the extended session; hourly otherwise)
     import market
@@ -165,7 +178,10 @@ def main():
             keep = {m["t"] for m in members}
             hist = {k: v for k, v in hist.items() if k in keep}
             jsave(out / "state" / "breadth_hist.json.gz", hist, gz=True)
-            res = breadth.compute(members, hist, caps)
+            res = breadth.compute(members, hist, caps) if got > 0.6 * len(members) or len(hist) > 0.6 * len(members) else None
+            if not res:
+                prev_rows = (bprev.get("h") if bprev.get("mode") == "snapshot" else None) or []
+                res = breadth.snapshot(members, caps, prev_rows, budget_s=max(60, min(400, src.time_left() - 120)))
             if res:
                 res["caps"] = {k: v for k, v in caps.items() if v}
             return res

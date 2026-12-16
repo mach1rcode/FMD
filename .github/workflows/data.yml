@@ -5,7 +5,7 @@ on:
     - cron: "4,19,34,49 * * * *"   # about every 15 minutes (GitHub can start runs a few minutes late)
   push:
     branches: [main]
-    paths: ["pipeline/**", "config/**", "briefs/**", ".github/workflows/data.yml"]
+    paths: ["pipeline/**", "config/**", "briefs/**", "options/**", ".github/workflows/data.yml"]
   workflow_dispatch:
     inputs:
       force:
@@ -50,6 +50,7 @@ jobs:
           PUSH_CONFIG_2: ${{ secrets.PUSH_CONFIG_2 }}
           PUSH_CONFIG_3: ${{ secrets.PUSH_CONFIG_3 }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
+          RELAY_KEY: ${{ secrets.RELAY_KEY }}
         run: |
           mkdir -p out
           timeout 15m python -u pipeline/build.py --prev prev --out out --force "${{ github.event.inputs.force }}" 2>&1 | tee out/build.log

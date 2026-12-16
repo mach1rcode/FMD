@@ -204,6 +204,11 @@ def patch(fixed_now):
     src.fed_calendar = lambda: None
     src.coinbase = lambda p: None
     src.now_et = lambda: fixed_now
+    src.probes = lambda: {"fake": {"code": 200}}
+    src.relay_check = lambda: {"configured": False}
+    src.pdg_quote = lambda sym: None
+    src.nasdaq_hist = lambda *a, **k: None
+    src.coinbase_daily = lambda p: None
 
 
 if __name__ == "__main__":

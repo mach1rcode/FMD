@@ -2,7 +2,7 @@
 from __future__ import annotations
 
 import time
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import numpy as np
 
@@ -41,6 +41,8 @@ def refresh_history(members, hist: dict, budget_s: float = 420):
         old = hist.get(t)
         rng = "1mo" if old and old["d"] and old["d"][-1] >= cutoff and len(old["d"]) > 300 else "2y"
         rows, _ = src.yahoo_daily(t.replace(".", "-"), rng)
+        if not rows:
+            rows = src.nasdaq_hist(t.replace(".", "/"), "stocks", 40 if rng == "1mo" else 760)
         if not rows:
             rows = src.cboe_daily(t)
             if rows and rng == "1mo":
@@ -186,4 +188,69 @@ def compute(members, hist: dict, caps: dict):
         "h": hist_rows,
         "note": "Calculated from daily closes of S&P 500 members (list from Sift). The Zweig thrust here uses "
                 "S&P 500 members, not all NYSE issues, so it differs from the brief's NYSE reading.",
+    }
+
+
+def snapshot(members, caps, prev_hist_rows, budget_s=360):
+    """Breadth from one quote per member (Yahoo via the PDG worker): above 50/200-day averages,
+    52-week highs and lows, advancers and decliners. Used when daily closes are not available.
+    Each day's snapshot is kept, so the history grows over time."""
+    from concurrent.futures import ThreadPoolExecutor
+    t0 = time.time()
+
+    def one(m):
+        if time.time() - t0 > budget_s or src.time_left() < 60:
+            return m, None
+        return m, src.pdg_quote(m["t"].replace(".", "-"))
+    with ThreadPoolExecutor(max_workers=2) as ex:
+        got = [(m, q) for m, q in ex.map(one, members) if q]
+    if len(got) < 0.6 * len(members):
+        return None
+    adv = sum(1 for _, q in got if q.get("prev") and q["price"] > q["prev"])
+    dec = sum(1 for _, q in got if q.get("prev") and q["price"] < q["prev"])
+    a50 = [q["price"] > q["ma50"] for _, q in got if q.get("ma50")]
+    a200 = [q["price"] > q["ma200"] for _, q in got if q.get("ma200")]
+    nh = sum(1 for _, q in got if q.get("hi52") and q["price"] >= q["hi52"] * 0.999)
+    nl = sum(1 for _, q in got if q.get("lo52") and q["price"] <= q["lo52"] * 1.001)
+    day = max((datetime.fromtimestamp(q["time"], src.ET).date().isoformat() for _, q in got if q.get("time")), default=date.today().isoformat())
+    sect, movers = {}, []
+    for m, q in got:
+        e = sect.setdefault(m["s"], [0, 0, 0.0, 0])
+        if q.get("ma50"):
+            e[1] += 1
+            e[0] += q["price"] > q["ma50"]
+        if q.get("prev"):
+            r = q["price"] / q["prev"] - 1
+            e[2] += r
+            e[3] += 1
+            movers.append((r, m["t"], m["n"]))
+    movers.sort()
+    rows = [r for r in (prev_hist_rows or []) if r["d"] != day]
+    row = {"d": day, "adv": adv, "dec": dec, "p50": round(sum(a50) / len(a50) * 100, 1) if a50 else None,
+           "p200": round(sum(a200) / len(a200) * 100, 1) if a200 else None, "p20": None, "nh": nh, "nl": nl}
+    rows = (rows + [row])[-260:]
+    net = [r["adv"] - r["dec"] for r in rows]
+    mco = [a - b for a, b in zip(ema(net, 19), ema(net, 39))]
+    ratio = [r["adv"] / (r["adv"] + r["dec"]) if (r["adv"] + r["dec"]) else 0.5 for r in rows]
+    zbt = ema(ratio, 10)
+    for j, r in enumerate(rows):
+        r["mco"] = round(mco[j], 1) if len(rows) >= 20 else None
+        r["zbt"] = round(zbt[j], 3) if len(rows) >= 10 else None
+    tot_cap = sum(caps.get(t) or 0 for _, t, _ in movers)
+    fmt = lambda lst: [{"t": t, "n": n, "r": round(r * 100, 2)} for r, t, n in lst]
+    zr = [r["zbt"] for r in rows[-11:] if r["zbt"] is not None]
+    return {
+        "date": day, "members": len(got), "adv": adv, "dec": dec, "p20": None, "p50": row["p50"], "p200": row["p200"],
+        "nh": nh, "nl": nl, "mco": rows[-1]["mco"], "zbt": rows[-1]["zbt"],
+        "zbt_status": ("THRUST" if len(zr) > 1 and min(zr[:-1]) < 0.40 and zr[-1] > 0.615 else
+                       "setup (below 0.40)" if zr and zr[-1] < 0.40 else "no signal") if zr else "building history",
+        "ew_ret": round(sum(r for r, _, _ in movers) / len(movers) * 100, 2) if movers else None,
+        "cw_ret": round(sum(r * (caps.get(t) or 0) for r, t, _ in movers) / tot_cap * 100, 2) if tot_cap else None,
+        "sectors": sorted([{"sector": k, "p50": round(v[0] / v[1] * 100, 1) if v[1] else None,
+                            "avg_ret": round(v[2] / v[3] * 100, 2) if v[3] else None, "n": v[1]} for k, v in sect.items()],
+                          key=lambda x: -(x["p50"] or 0)),
+        "up": fmt(movers[::-1][:6]), "down": fmt(movers[:6]), "h": rows, "mode": "snapshot",
+        "note": "Snapshot mode: one Yahoo quote per S&P 500 member (50/200-day averages and 52-week range as Yahoo "
+                "reports them). The history, McClellan oscillator and Zweig thrust build up one day at a time. "
+                "S&P 500 members only, so readings differ from NYSE-wide figures.",
     }

@@ -64,6 +64,12 @@ for t, n in SECTORS:
     U.append((t, n, "sector", t, t, None, None))
 COINBASE = {"BTC": "BTC-USD", "ETH": "ETH-USD"}
 TECH = {"SPX", "NDX", "SOXX", "GOLD", "RUT", "BTC", "SOX", "COMP"}
+NASDAQ = {"SPX": ("SPX", "index"), "NDX": ("NDX", "index"), "COMP": ("COMP", "index"), "RUT": ("RUT", "index"),
+          "DJI": ("DJI", "index"), "SOX": ("SOX", "index")}
+for _k in ("SPY", "QQQ", "IWM", "RSP", "SOXX", "SMH", "TLT", "HYG", "LQD", "GLD", "GDX"):
+    NASDAQ[_k] = (_k, "etf")
+for _t, _n in SECTORS:
+    NASDAQ[_t] = (_t, "etf")
 UNIVERSE = {u[0]: dict(key=u[0], label=u[1], group=u[2], yahoo=u[3], cboe=u[4], fred=u[5], unit=u[6]) for u in U}
 
 
@@ -82,6 +88,10 @@ def fetch_history(key: str):
     rows = None
     if u["yahoo"]:
         rows, _ = src.yahoo_daily(u["yahoo"], "2y")
+    if not rows and key in COINBASE:
+        rows = src.coinbase_daily(COINBASE[key])
+    if not rows and key in NASDAQ:
+        rows = src.nasdaq_hist(*NASDAQ[key])
     if not rows and u["cboe"]:
         rows = src.cboe_daily(u["cboe"])
     if not rows and u["fred"]:
@@ -100,6 +110,8 @@ def fetch_quote(key: str):
         q = src.coinbase(COINBASE[key])
     if not q and u["yahoo"]:
         q = src.yahoo_intraday(u["yahoo"], prepost=u["group"] in ("futures", "crypto", "fx", "commod"))
+    if not q and src.PROXY["url"]:
+        q = src.pdg_quote(u["yahoo"])
     if not q and u["cboe"]:
         q = src.cboe_quote(u["cboe"])
     if q:
@@ -139,9 +151,33 @@ def ret(c, n):
     return None
 
 
+def technicals_from_quote(q, today):
+    """When no daily history is available: use the averages and range that Yahoo reports."""
+    if not q:
+        return {}
+    p = q["price"]
+    out = {k: q.get(k) for k in ("ma50", "ma200", "hi52", "lo52") if q.get(k)}
+    if out.get("ma50"):
+        out["vs50"] = p / out["ma50"] - 1
+    if out.get("ma200"):
+        out["vs200"] = p / out["ma200"] - 1
+    if out.get("hi52"):
+        out["off_hi"] = p / out["hi52"] - 1
+    mo = q.get("monthly") or []
+    prior = [c for d, c in mo if d[:4] < str(today.year)]
+    if prior:
+        out["ytd"] = p / prior[-1] - 1
+    if len(mo) >= 13:
+        out["r1y"] = p / mo[-13][1] - 1
+    if len(mo) >= 4:
+        out["r3m"] = p / mo[-4][1] - 1
+    out["approx"] = True
+    return {k: (round(v, 6) if isinstance(v, float) else v) for k, v in out.items()}
+
+
 def technicals(hist, quote, today: date):
     if not hist:
-        return {}
+        return technicals_from_quote(quote, today)
     d, c = list(hist["d"]), list(hist["c"])
     price = quote["price"] if quote else c[-1]
     qdate = None
