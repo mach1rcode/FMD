@@ -42,11 +42,11 @@ def refresh_history(members, hist: dict, budget_s: float = 420):
         rng = "1mo" if old and old["d"] and old["d"][-1] >= cutoff and len(old["d"]) > 300 else "2y"
         rows, _ = src.yahoo_daily(t.replace(".", "-"), rng)
         if not rows:
-            rows = src.nasdaq_hist(t.replace(".", "/"), "stocks", 40 if rng == "1mo" else 760)
-        if not rows:
             rows = src.cboe_daily(t)
             if rows and rng == "1mo":
                 rows = rows[-25:]
+        if not rows:
+            rows = src.nasdaq_hist(t.replace(".", "/") if "." not in t else t.replace(".", "-"), "stocks", 40 if rng == "1mo" else 760)
         return t, rows, old
     got = 0
     with ThreadPoolExecutor(max_workers=6) as ex:

@@ -90,10 +90,10 @@ def fetch_history(key: str):
         rows, _ = src.yahoo_daily(u["yahoo"], "2y")
     if not rows and key in COINBASE:
         rows = src.coinbase_daily(COINBASE[key])
-    if not rows and key in NASDAQ:
-        rows = src.nasdaq_hist(*NASDAQ[key])
     if not rows and u["cboe"]:
         rows = src.cboe_daily(u["cboe"])
+    if not rows and key in NASDAQ:
+        rows = src.nasdaq_hist(*NASDAQ[key])
     if not rows and u["fred"]:
         start = (date.today() - timedelta(days=760)).isoformat()
         rows = src.fred_series(u["fred"], start)

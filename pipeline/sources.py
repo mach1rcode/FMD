@@ -25,7 +25,7 @@ S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
 _lock = threading.Lock()
 BREAKER: dict[str, int] = {}        # consecutive hard failures per source
-MAX_CONSEC = {"yahoo": 6, "cboe": 6, "fred": 3, "cboe_options": 3, "pdg_proxy": 12, "nasdaq_hist": 8}
+MAX_CONSEC = {"yahoo": 6, "cboe": 6, "fred": 2, "cboe_options": 4, "pdg_proxy": 12, "nasdaq_hist": 8}
 DEADLINE = {"t": None}               # set by build.py; no new requests after this time
 RELAY = {"url": "", "key": "", "ok": False}   # FMD Cloudflare relay (worker/fmd-relay.js)
 RELAY_FIRST = {"yahoo", "cboe", "cboe_options", "fred", "yahoo_rss", "bls"}  # sites that refuse GitHub's servers
@@ -367,8 +367,24 @@ def cboe_options(sym: str = "_SPX"):
 
 # ------------------------------------------------------------------ FRED (no key)
 def fred_series(sid: str, start: str = "2015-01-01"):
+    key = os.environ.get("FRED_API_KEY", "").strip()
+    if key:   # official API (reachable from GitHub); free key from fred.stlouisfed.org
+        r = get("https://api.stlouisfed.org/fred/series/observations", "fred_api",
+                params={"series_id": sid, "api_key": key, "file_type": "json", "observation_start": start},
+                tries=2, timeout=(5, 20))
+        if r:
+            try:
+                out = [(o["date"], fnum(o["value"])) for o in r.json().get("observations", [])]
+                out = [(d, v) for d, v in out if v is not None]
+                if out:
+                    return out
+            except (ValueError, KeyError):
+                pass
+    if not RELAY["ok"] and BREAKER.get("fred", 0) == 0 and STATUS.get("fred", {}).get("ok", 0) == 0 \
+            and STATUS.get("fred", {}).get("fail", 0) >= 2:
+        return None     # direct FRED does not answer GitHub's servers; do not wait on it
     r = get("https://fred.stlouisfed.org/graph/fredgraph.csv", "fred",
-            params={"id": sid, "cosd": start}, tries=3, timeout=30)
+            params={"id": sid, "cosd": start}, tries=1, timeout=(5, 12) if not RELAY["ok"] else (6, 30))
     if not r:
         return None
     out = []

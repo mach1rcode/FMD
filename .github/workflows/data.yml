@@ -51,6 +51,7 @@ jobs:
           PUSH_CONFIG_3: ${{ secrets.PUSH_CONFIG_3 }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
           RELAY_KEY: ${{ secrets.RELAY_KEY }}
+          FRED_API_KEY: ${{ secrets.FRED_API_KEY }}
         run: |
           mkdir -p out
           timeout 15m python -u pipeline/build.py --prev prev --out out --force "${{ github.event.inputs.force }}" 2>&1 | tee out/build.log
