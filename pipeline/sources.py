@@ -45,7 +45,16 @@ def time_left():
     return (DEADLINE["t"] - time.time()) if DEADLINE["t"] else 1e9
 
 
-def get(url, src, *, params=None, headers=None, timeout=(6, 20), tries=2, pause=1.0):
+def log(msg: str):
+    """Progress line with elapsed time (goes to build.log on the data branch)."""
+    el = time.time() - LOG_T0[0]
+    print(f"[{el:6.1f}s] {msg}", flush=True)
+
+
+LOG_T0 = [time.time()]
+
+
+def get(url, src, *, params=None, headers=None, timeout=(6, 20), tries=2, pause=1.0, max_secs=None):
     """GET with retries. A source that fails hard many times in a row is skipped for the rest of the run."""
     if time_left() <= 0:
         note(src, False, "skipped: run time limit")
@@ -55,9 +64,20 @@ def get(url, src, *, params=None, headers=None, timeout=(6, 20), tries=2, pause=
         return None
     err, hard = None, False
     t0 = time.time()
+    cap = max_secs or (150 if "/options/" in url else 40)
     for i in range(tries):
         try:
-            r = S.get(url, params=params, headers=headers, timeout=timeout)
+            r = S.get(url, params=params, headers=headers, timeout=timeout, stream=True)
+            if r.status_code == 200:
+                # read with a wall-clock cap: a slow server cannot hold the run
+                buf, t1 = bytearray(), time.time()
+                for chunk in r.iter_content(1 << 16):
+                    buf.extend(chunk)
+                    if time.time() - t1 > cap:
+                        r.close()
+                        raise requests.exceptions.ReadTimeout(f"download over {cap}s")
+                r._content = bytes(buf)
+                r._content_consumed = True
             if r.status_code == 200 and r.content:
                 with _lock:
                     BREAKER[src] = 0

@@ -97,7 +97,7 @@ def _fmt_num(v, unit=""):
     return f"{v:+.1f}{unit}" if unit in ("k",) else f"{v:.1f}{unit}"
 
 
-def plan(now, cal, market, macro_new, macro_prev, brief, prefs, settings, sent):
+def plan(now, cal, market, macro_new, macro_prev, brief, prefs, settings, sent, opt=None):
     """Return the list of messages due now (not yet sent)."""
     msgs = []
     events = cal.get("events", []) if cal else []
@@ -157,6 +157,12 @@ def plan(now, cal, market, macro_new, macro_prev, brief, prefs, settings, sent):
         if parts:
             msgs.append({"id": f"am-{today}", "title": f"Today ({today.strftime('%a %b')} {today.day})",
                          "body": "\n".join(parts), "url": "./#home"})
+    # option search published today
+    if opt and opt.get("date") == today.isoformat() and prefs.get("option_search", True):
+        ideas = opt.get("ideas") or []
+        top = " · ".join(f"{i.get('ticker', '')} {i.get('structure', '')}".strip() for i in ideas[:3])
+        msgs.append({"id": f"opt-{today}", "title": f"Option search ({len(ideas)} idea{'s' if len(ideas) != 1 else ''})",
+                     "body": top or (opt.get("summary") or "No trade passed the rules today."), "url": "./#options"})
     # soon alerts
     if prefs.get("soon_alerts", True):
         lead = prefs.get("soon_minutes", 30)
@@ -266,7 +272,7 @@ def send(targets, msgs, contact):
     return results
 
 
-def run(now, cal, market, macro_new, macro_prev, brief, prefs, settings, state):
+def run(now, cal, market, macro_new, macro_prev, brief, prefs, settings, state, opt=None):
     st = state.setdefault("alerts", {})
     sent = st.setdefault("sent", {})
     log = st.setdefault("log", [])
@@ -278,7 +284,7 @@ def run(now, cal, market, macro_new, macro_prev, brief, prefs, settings, state):
             msgs.append({"id": wid, "title": "FMD alerts are on",
                          "body": "You will get the evening and morning digests, alerts before major releases, "
                                  "release results and brief trigger crosses.", "url": "./"})
-    msgs += plan(now, cal, market, macro_new, macro_prev, brief, prefs, settings, sent)
+    msgs += plan(now, cal, market, macro_new, macro_prev, brief, prefs, settings, sent, opt)
     st["targets"] = [{"id": t["_id"], "device": t.get("device", ""), "secret": t["_name"],
                       "host": t["sub"]["endpoint"].split("/")[2]} for t in targets]
     if not msgs:

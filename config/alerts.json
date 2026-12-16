@@ -7,10 +7,18 @@
   "soon_minutes": 30,
   "soon_min_importance": 3,
   "release_results": true,
-  "earnings": {"key_list": true, "min_market_cap_billions": 300, "extra_tickers": []},
+  "earnings": {
+    "key_list": true,
+    "min_market_cap_billions": 300,
+    "extra_tickers": []
+  },
   "brief_triggers": true,
-  "vix_levels": [20, 30],
+  "vix_levels": [
+    20,
+    30
+  ],
   "spx_move_pct": 2.0,
   "quiet_start": "22:00",
-  "quiet_end": "06:30"
+  "quiet_end": "06:30",
+  "option_search": true
 }

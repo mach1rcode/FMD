@@ -245,8 +245,8 @@ const QS = new URLSearchParams(location.search);
 const DATA = QS.get('data') || `https://raw.githubusercontent.com/${REPO}/data/`;
 const MAIN = QS.get('main') || `https://raw.githubusercontent.com/${REPO}/main/`;
 const SIFT_URL = 'https://mach1rcode.github.io/Sift/';
-const TABS = [['home','Home'],['markets','Markets'],['rates','Rates & Macro'],['calendar','Calendar'],['brief','Brief'],['news','News'],['sift','Sift'],['outlast','Outlast'],['tax','Tax']];
-const FILES = ['market','rates','macro','calendar','breadth','news','status','briefs/index'];
+const TABS = [['home','Home'],['markets','Markets'],['rates','Rates & Macro'],['calendar','Calendar'],['brief','Brief'],['options','Options'],['news','News'],['sift','Sift'],['outlast','Outlast'],['tax','Tax']];
+const FILES = ['market','rates','macro','calendar','breadth','news','status','briefs/index','options/index','options/ideas','options_scan'];
 const D = {}; const BRIEF = {}; const CHARTS = {}; let chartSeq = 0;
 const LS = {get(k,d){try{const v=localStorage.getItem('fmd-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
             set(k,v){try{localStorage.setItem('fmd-'+k,JSON.stringify(v))}catch(e){}}};
@@ -325,7 +325,7 @@ async function load(force){
   render();
   if(fails===FILES.length) toast('Could not get data. Showing the last saved data.');
 }
-function key(f){ return f==='briefs/index' ? 'briefs' : f; }
+function key(f){ return {'briefs/index':'briefs','options/index':'optidx','options/ideas':'ideas','options_scan':'oscan'}[f] || f; }
 async function getBrief(date){
   if(BRIEF[date]) return BRIEF[date];
   try{ BRIEF[date] = await fetchJSON('briefs/'+date); } catch(e){ BRIEF[date] = {date, error:true}; }
@@ -791,6 +791,72 @@ async function fillBriefFrame(){
   }catch(e){ f.replaceWith(Object.assign(document.createElement('div'),{className:'empty',textContent:'Could not load the full brief.'})); }
 }
 
+
+/* ---------------- Options */
+const OPT = {}; let optDate=null, scanSort=LS.get('scanSort','best'), showRejected=false;
+async function getOpt(d){ if(OPT[d]) return OPT[d]; try{ OPT[d]=await fetchJSON('options/'+d); }catch(e){ OPT[d]={date:d,error:true}; } return OPT[d]; }
+function legTxt(l){ return `${l.action==='sell'?'Sell':'Buy'} ${l.qty||1} ${dLabel(l.expiry,false)} ${nf(+l.strike, Number.isInteger(+l.strike)?0:1)} ${l.type==='C'?'call':'put'}`; }
+function ideaTrack(day, i){
+  const id=`${day}:${i.ticker||''}:`+(i.legs||[]).map(l=>`${(l.action||'buy')[0]}${l.type}${l.strike}@${l.expiry}`).join('-');
+  return (D.ideas?.ideas||[]).find(x=>x.id===id);
+}
+function ideaCard(day, i, compact){
+  const tr=ideaTrack(day,i); const side=(i.side||'').toLowerCase();
+  return `<div class="card"><h2><span class="chip acc mono">#${esc(i.rank??'')}</span><b class="mono" style="color:var(--ink);font-size:15px">${esc(i.ticker)}</b> ${esc(i.structure||'')} <span class="chip ${side==='put'||side==='bear'?'neg':side==='call'||side==='bull'?'pos':''}">${esc(i.side||'')}</span><span class="r">${ok(i.score)?'score '+nf(i.score,0):''}</span></h2>
+   ${i.event?`<div class="small" style="margin-bottom:6px"><b>${esc(i.event)}</b>${i.event_date?` · ${dLabel(i.event_date)}`:''}</div>`:''}
+   <div class="kv">${(i.legs||[]).map(l=>`<div>${esc(legTxt(l))}</div><div class="tiny mut">${esc(l.note||'')}</div>`).join('')}
+   ${i.entry?`<div>Entry</div><div>${esc(i.entry)}</div>`:''}
+   ${ok(i.implied_move)?`<div>Implied vs past move</div><div>±${nf(i.implied_move*100,1)}% vs ${ok(i.hist_move)?'±'+nf(i.hist_move*100,1)+'%':'–'}</div>`:''}
+   ${tr&&ok(tr.ret)?`<div>Tracker (Cboe mid)</div><div class="${cls(tr.ret)}">${pct(tr.ret,0)} <span class="tiny mut">${nf(tr.entry)} → ${nf(tr.value)}</span></div>`:''}</div>
+   ${i.ev?`<div class="note" style="font-size:12.5px;color:var(--ink2)"><b>EV check:</b> ${esc(i.ev)}</div>`:''}
+   ${i.thesis&&!compact?`<div class="small" style="margin-top:8px;color:var(--ink2)">${esc(i.thesis)}</div>`:''}
+   ${i.exit_rules?`<div class="small" style="margin-top:6px"><b>Exit:</b> <span style="color:var(--ink2)">${esc(i.exit_rules)}</span></div>`:''}
+   ${i.risk?`<div class="small" style="margin-top:4px"><b>Key risk:</b> <span style="color:var(--ink2)">${esc(i.risk)}</span></div>`:''}</div>`;
+}
+VIEWS.options = (sub) => {
+  const idx=D.optidx||[]; let head='', body='';
+  if(idx.length){
+    if(sub && idx.find(x=>x.date===sub)) optDate=sub; if(!optDate) optDate=idx[0].date;
+    const o=OPT[optDate]; if(!o){ getOpt(optDate).then(()=>render(true)); }
+    head=`<div class="row between" style="margin-bottom:12px"><div><b>Option search</b> <span class="small mut">${dLabel(optDate)}</span></div><select class="txt" id="osel" style="width:auto">${idx.map(x=>`<option value="${x.date}" ${x.date===optDate?'selected':''}>${dLabel(x.date)} · ${x.n} idea${x.n===1?'':'s'}</option>`).join('')}</select></div>`;
+    if(o && !o.error){
+      const sec=(t,list,compact)=>list?.length?`<div class="sec-title">${t}</div><div class="grid g2">${list.map(i=>ideaCard(optDate,i,compact)).join('')}</div>`:'';
+      body=`<div class="card"><div class="row" style="gap:8px;flex-wrap:wrap">${o.vix?`<span class="chip ${o.vix.level>=25?'neg':o.vix.level>=20?'warn':'pos'}">VIX ${nf(o.vix.level,1)}</span>`:''}${o.window?`<span class="chip">${esc(o.window)}</span>`:''}</div>
+        ${o.summary?`<div class="small" style="margin-top:8px;color:var(--ink2);line-height:1.5">${esc(o.summary)}</div>`:''}${o.vix?.note?`<div class="note">${esc(o.vix.note)}</div>`:''}</div>
+        ${sec('Earnings trades', o.ideas)}${sec('Index spreads', o.index_spreads)}${sec('LEAPS', o.leaps, true)}${sec('Long shots (hundred-to-one)', o.long_shots, true)}
+        ${o.rejected?.length?`<div class="card" style="margin-top:12px"><h2>Did not pass<span class="r"><button class="btn sec" id="btnRej">${showRejected?'Hide':'Show'} ${o.rejected.length}</button></span></h2>${showRejected?o.rejected.map(r=>`<div class="small" style="padding:5px 0;border-bottom:1px solid var(--grid)"><b class="mono">${esc(r.ticker)}</b> <span style="color:var(--ink2)">${esc(r.reason)}</span></div>`).join(''):''}</div>`:''}`;
+    } else if(o?.error) body='<div class="card"><div class="empty">Could not load this option search.</div></div>';
+    else body='<div class="card"><div class="empty">Loading…</div></div>';
+  } else {
+    head=`<div class="card"><h2>Option search</h2><div class="empty">No option search yet. The Daily Option Search task adds one each trading day at about 8:30am ET. The model scan below updates after the close and mid-morning.</div></div>`;
+  }
+  return head+body+scanCard()+trackerCard()+`<div class="note">Model estimates from Cboe delayed option prices. For internal research purposes only. Not a recommendation.</div>`;
+};
+function scanCard(){
+  const s=D.oscan; if(!s?.rows) return `<div class="card" style="margin-top:12px"><h2>Earnings options scan (model)</h2><div class="empty">The scan runs after the close and mid-morning on trading days.</div></div>`;
+  let rows=s.rows.slice();
+  const key={best:r=>Math.max(r.score_call,r.score_put), call:r=>r.score_call, put:r=>r.score_put, cheap:r=>-(r.ratio??9), date:r=>-isoMs(r.date)}[scanSort];
+  rows.sort((a,b)=>key(b)-key(a));
+  const hit=(v)=>ok(v)?`${Math.round(v*100)}%`:'–';
+  const tr=r=>{ const c=r.call, p=r.put; return `<tr${r.wide?' style="opacity:.6"':''}><td><b class="mono">${esc(r.symbol)}</b><div class="tiny mut">${dLabel(r.date,false)} ${r.when==='bmo'?'pre':r.when==='amc'?'post':''} · exp ${dLabel(r.exp,false)}</div></td>
+   <td class="mono">±${nf(r.implied_move*100,1)}%</td><td class="mono">${ok(r.hist_avg)?'±'+nf(r.hist_avg*100,1)+'%':'–'}<div class="tiny mut">${(r.hist||[]).length} qtrs</div></td><td class="mono ${r.ratio<0.85?'pos':r.ratio>1.15?'neg':''}">${ok(r.ratio)?nf(r.ratio,2):'–'}</td>
+   <td class="mono">${sgn(c.need_200*100,1)}%<div class="tiny ${c.hit_200>=.5?'pos':'mut'}">hit ${hit(c.hit_200)}</div></td><td class="mono">${c.spread?`${nf(c.spread.max_ret*100,0)}%<div class="tiny ${c.spread.hit>=.5?'pos':'mut'}">hit ${hit(c.spread.hit)}</div>`:'–'}</td>
+   <td class="mono">${sgn(-p.need_200*100,1)}%<div class="tiny ${p.hit_200>=.5?'pos':'mut'}">hit ${hit(p.hit_200)}</div></td><td class="mono">${p.spread?`${nf(p.spread.max_ret*100,0)}%<div class="tiny ${p.spread.hit>=.5?'pos':'mut'}">hit ${hit(p.spread.hit)}</div>`:'–'}</td>
+   <td class="mono"><span class="pos">${nf(r.score_call,0)}</span> / <span class="neg">${nf(r.score_put,0)}</span></td><td class="mono">${ok(r.flow?.pc_vol)?nf(r.flow.pc_vol,2):'–'}</td></tr>`; };
+  return `<div class="card" style="margin-top:12px"><h2>Earnings options scan (model)<span class="r">${esc((s.asof||'').replace('T',' '))}</span></h2>
+   <div class="filters"><span class="seg" data-seg="scan">${[['best','Best score'],['call','Calls'],['put','Puts'],['cheap','Cheapest vol'],['date','Soonest']].map(([k,l])=>`<button data-s="${k}" class="${k===scanSort?'on':''}">${l}</button>`).join('')}</span></div>
+   <div class="tscroll"><table class="t"><tr><th class="l">Ticker</th><th>Implied</th><th>Past avg</th><th>Ratio</th><th>Call +200%</th><th>Call spread</th><th>Put +200%</th><th>Put spread</th><th>Score C/P</th><th>P/C vol</th></tr>${rows.map(tr).join('')||'<tr><td colspan="10" class="l mut">No companies with earnings in the window.</td></tr>'}</table></div>
+   <div class="note">Implied = ATM straddle ÷ price at the first expiry after the report. Past avg = average 2-day move on past reports. Ratio below 0.85 = options cheap vs history. "+200%" = move a long ATM option needs at expiry for +200%, and how often past reports did it. Spread = buy ATM, sell one implied move away: max return and hit rate. Faded rows have wide markets. ${esc(s.note||'')}</div></div>`;
+}
+function trackerCard(){
+  const all=D.ideas?.ideas||[]; if(!all.length) return `<div class="card" style="margin-top:12px"><h2>Idea tracker</h2><div class="empty">Each flagged idea is priced here every trading day from the Cboe option chain.</div></div>`;
+  const closed=all.filter(x=>x.status==='closed'&&ok(x.ret)); const wins=closed.filter(x=>x.ret>0).length; const avg=closed.length?closed.reduce((a,x)=>a+x.ret,0)/closed.length:null;
+  const row=x=>`<tr><td><b class="mono">${esc(x.ticker)}</b> <span class="small">${esc(x.structure||'')}</span><div class="tiny mut">${dLabel(x.flagged,false)} · ${esc(x.kind==='ideas'?'earnings':x.kind||'')}</div></td><td class="mono">${ok(x.entry)?nf(x.entry):'–'}</td><td class="mono">${ok(x.value)?nf(x.value):'–'}</td><td class="mono ${cls(x.ret)}">${ok(x.ret)?pct(x.ret,0):'–'}</td><td class="mono ${cls(x.best)}">${ok(x.best)&&x.best>-1?pct(x.best,0):'–'}</td><td><span class="chip ${x.status==='open'?'acc':''}">${esc(x.status)}</span></td></tr>`;
+  return `<div class="card" style="margin-top:12px"><h2>Idea tracker<span class="r">${closed.length?`${wins}/${closed.length} closed ideas up · avg ${pct(avg,0)}`:''}</span></h2>
+   <div class="tscroll"><table class="t"><tr><th class="l">Idea</th><th>Entry</th><th>Now</th><th>Return</th><th>Best</th><th>Status</th></tr>${all.map(row).join('')}</table></div>
+   <div class="note">Entry = net mid price the first time the data job saw the idea. Values are Cboe delayed mids, not fills. After expiry, value = intrinsic value.</div></div>`;
+}
+
 /* ---------------- News */
 let newsTab=LS.get('newsTab','yahoo');
 VIEWS.news = () => {
@@ -855,7 +921,7 @@ function openSettings(){
     <div class="code" style="margin-top:8px">${esc(code)}</div><div class="note">The code holds this device's private alert key. Keep it only in the GitHub secret.</div>`:
     `<div class="small" style="color:var(--ink2);margin:8px 0">${isIOS&&!standalone()?'On iPhone, alerts work only from the Home Screen app: tap Share › Add to Home Screen, then open FMD from the Home Screen.':'Get alerts for earnings, CPI, FOMC and other key dates on this device.'}</div>`}
   <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn" id="btnEnable">${code?'Make a new code':'Turn on alerts'}</button><button class="btn sec" id="btnTest">Test notification</button></div>
-  <h4>What you get</h4><ul class="steps"><li>8:00pm (Sun–Thu): tomorrow's key events and earnings</li><li>7:35am (trading days): the brief's regime and score, today's events, the expected move</li><li>About 30 minutes before ★★★ releases (CPI, jobs, PCE, GDP, FOMC) and before key after-close earnings</li><li>Release results when FRED posts them (CPI, jobs, PCE, GDP)</li><li>During the session: SPX or other assets trade through the brief's triggers, VIX crosses 20 or 30, S&amp;P 500 moves 2%</li><li>No alerts from 10:00pm to 6:30am</li></ul>
+  <h4>What you get</h4><ul class="steps"><li>8:00pm (Sun–Thu): tomorrow's key events and earnings</li><li>7:35am (trading days): the brief's regime and score, today's events, the expected move</li><li>About 30 minutes before ★★★ releases (CPI, jobs, PCE, GDP, FOMC) and before key after-close earnings</li><li>Release results when FRED posts them (CPI, jobs, PCE, GDP)</li><li>During the session: SPX or other assets trade through the brief's triggers, VIX crosses 20 or 30, S&amp;P 500 moves 2%</li><li>When the daily option search is ready: its top ideas</li><li>No alerts from 10:00pm to 6:30am</li></ul>
   <div class="note">To change the rules, edit <a href="https://github.com/${REPO}/blob/main/config/alerts.json" target="_blank" rel="noopener">config/alerts.json</a> or ask Claude.</div>
   ${al.log?.length?`<h4>Recent alerts</h4><table class="t">${al.log.slice().reverse().slice(0,12).map(x=>`<tr><td><b class="small">${esc(x.title)}</b><div class="tiny mut">${esc(x.body)}</div></td><td class="tiny ${x.result==='sent'?'pos':'mut'}">${esc(x.result)}<div class="mut">${ago(x.ts)}</div></td></tr>`).join('')}</table>`:''}
   <h4>Display</h4><span class="seg" data-seg="theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,l])=>`<button data-t="${k}" class="${theme===k?'on':''}">${l}</button>`).join('')}</span>
@@ -897,6 +963,8 @@ document.addEventListener('click', ev=>{
   if(seg==='mseg'){ mSeg=t.dataset.k; LS.set('mseg',mSeg); location.hash='#markets'; render(); return; }
   if(seg==='sec'){ secPer=t.dataset.per; const c=$('#sectorCard'); if(c){ c.outerHTML=sectorCard(secPer); } return; }
   if(seg==='gex'){ gexSym=t.dataset.s; render(true); return; }
+  if(seg==='scan'){ scanSort=t.dataset.s; LS.set('scanSort',scanSort); render(true); return; }
+  if(t.id==='btnRej'){ showRejected=!showRejected; render(true); return; }
   if(seg==='calmin'){ calMin=+t.dataset.v; LS.set('calmin',calMin); render(true); return; }
   if(seg==='news'){ newsTab=t.dataset.n; LS.set('newsTab',newsTab); render(true); return; }
   if(seg==='theme'){ LS.set('theme',t.dataset.t); applyTheme(); openSettings(); render(true); return; }
@@ -915,12 +983,13 @@ document.addEventListener('click', ev=>{
 });
 document.addEventListener('change', ev=>{
   if(ev.target.id==='bsel'){ location.hash='#brief/'+ev.target.value; }
+  if(ev.target.id==='osel'){ location.hash='#options/'+ev.target.value; }
   if(ev.target.id==='urlOutlast'){ LS.set('url-outlast', ev.target.value.trim()); }
   if(ev.target.id==='urlTax'){ LS.set('url-tax', ev.target.value.trim()); }
 });
 document.addEventListener('input', ev=>{ if(ev.target.id==='calq'){ calQ=ev.target.value; clearTimeout(window._cq); window._cq=setTimeout(()=>{ render(true); const i=$('#calq'); if(i){ i.focus(); i.setSelectionRange(calQ.length,calQ.length); } },250); } });
 $('#sheetBg').addEventListener('click', closeSheet);
-window.addEventListener('hashchange', ()=>{ const r=route; parseHash(); if(route==='brief' && routeSub) briefDate=routeSub; render(); if(r!==route) window.scrollTo(0,0); });
+window.addEventListener('hashchange', ()=>{ const r=route; parseHash(); if(route==='brief' && routeSub) briefDate=routeSub; if(route==='options' && routeSub) optDate=routeSub; render(); if(r!==route) window.scrollTo(0,0); });
 let rz; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(()=>drawCharts($('#view')),150); });
 setInterval(()=>{ $$('[data-cd]').forEach(el=>el.textContent=countdown(+el.dataset.cd)); const st=marketState(); $('#mkt').innerHTML=`<span class="dot ${st.k}"></span>${esc(st.t)}`; }, 30000);
 setInterval(()=>{ if(document.visibilityState==='visible'){ const s=marketState().k; if(s!=='closed' || Date.now()-(D._loaded||0)>15*60e3) load(); } }, 3*60e3);

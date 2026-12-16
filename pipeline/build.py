@@ -67,7 +67,8 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     force = set(a.force.split(",")) if a.force else set()
     t_start = time.time()
-    src.DEADLINE["t"] = t_start + 13 * 60     # the job must publish well inside its 25-minute limit
+    src.DEADLINE["t"] = t_start + 11 * 60     # the job must publish well inside its time limit
+    src.LOG_T0[0] = t_start
     now = src.now_et()
     settings = jload(ROOT / "config" / "settings.json", {})
     prefs = jload(ROOT / "config" / "alerts.json", {})
@@ -98,12 +99,15 @@ def main():
 
     def run(name, fn):
         t0 = time.time()
+        src.log(f"start {name} (time left {src.time_left():.0f}s)")
         try:
             res = fn()
+            src.log(f"done {name} in {time.time() - t0:.1f}s")
             fetched[name] = time.time()
             report["parts"][name] = {"ok": True, "secs": round(time.time() - t0, 1)}
             return res
         except Exception as e:
+            src.log(f"FAILED {name}: {type(e).__name__}: {e}")
             report["parts"][name] = {"ok": False, "secs": round(time.time() - t0, 1),
                                      "error": f"{type(e).__name__}: {e}"[:300], "trace": traceback.format_exc()[-1200:]}
             return None
@@ -197,10 +201,44 @@ def main():
     idx = run("briefs", lambda: briefs.build(out)) or []
     latest = jload(out / "briefs" / f"{idx[0]['date']}.json") if idx else None
 
+    # ---------------- options: quantitative pre-earnings scan, option search files, idea tracker
+    import options
+    prev_scan = jload(prev_dir / "options_scan.json")
+    store = jload(prev_dir / "state" / "options_store.json", {}) or {}
+    last_scan = fetched.get("options_scan", 0)
+    mark_close = now.replace(hour=16, minute=35, second=0, microsecond=0).timestamp()
+    mark_am = now.replace(hour=9, minute=50, second=0, microsecond=0).timestamp()
+    need_scan = prev_scan is None or "options" in force or "all" in force or \
+        (trading and now.timestamp() >= mark_close and last_scan < mark_close) or \
+        (trading and mark_am <= now.timestamp() <= mark_am + 2.5 * 3600 and last_scan < mark_am)
+    scan = prev_scan
+    if need_scan and new.get("calendar") and src.time_left() > 240:
+        def do_scan():
+            bh = jload(out / "state" / "breadth_hist.json.gz", {}) or jload(prev_dir / "state" / "breadth_hist.json.gz", {}) or {}
+            return options.scan(new["calendar"], now.date(), bh, store)
+        sc = run("options_scan", do_scan)
+        if sc:
+            scan = sc
+    if scan:
+        jsave(out / "options_scan.json", clean(scan))
+    jsave(out / "state" / "options_store.json", store)
+    oidx = run("options_files", lambda: options.build_files(out)) or ([], None)
+    ideas = jload(prev_dir / "options" / "ideas.json", {}) or {}
+    ideas = {x["id"]: x for x in ideas.get("ideas", [])} if isinstance(ideas, dict) and "ideas" in ideas else {}
+    price_now = (trading and 9 * 60 + 45 <= hm <= 16 * 60 + 30 and due("ideas_prices", 1)) or \
+        (trading and hm >= 16 * 60 + 35 and age_h("ideas_prices") > 0.5 and
+         datetime.fromtimestamp(fetched.get("ideas_prices", 0), src.ET).hour < 16) or "options" in force
+    tr = run("ideas", lambda: options.track([x["date"] for x in oidx[0]], ideas, now.date(), price_now))
+    if tr is not None:
+        if price_now:
+            fetched["ideas_prices"] = time.time()
+        lst = sorted(tr.values(), key=lambda x: (x["status"] != "open", x["flagged"]), reverse=False)
+        jsave(out / "options" / "ideas.json", clean({"updated": int(time.time()), "ideas": lst}))
+
     # ---------------- alerts
     import alerts
     sent = run("alerts", lambda: alerts.run(now, new.get("calendar"), new.get("market"), new.get("macro"),
-                                            prev.get("macro"), latest, prefs, settings, state))
+                                            prev.get("macro"), latest, prefs, settings, state, oidx[1]))
 
     # ---------------- write
     if new.get("market"):

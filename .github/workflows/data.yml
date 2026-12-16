@@ -44,15 +44,23 @@ jobs:
           if git fetch --depth 1 origin data 2>/dev/null; then git archive FETCH_HEAD | tar -x -C prev; fi
 
       - name: Build
+        timeout-minutes: 16
         env:
           PUSH_CONFIG: ${{ secrets.PUSH_CONFIG }}
           PUSH_CONFIG_2: ${{ secrets.PUSH_CONFIG_2 }}
           PUSH_CONFIG_3: ${{ secrets.PUSH_CONFIG_3 }}
           FINNHUB_API_KEY: ${{ secrets.FINNHUB_API_KEY }}
-        run: python pipeline/build.py --prev prev --out out --force "${{ github.event.inputs.force }}"
+        run: |
+          mkdir -p out
+          timeout 15m python -u pipeline/build.py --prev prev --out out --force "${{ github.event.inputs.force }}" 2>&1 | tee out/build.log
 
       - name: Publish to the data branch
+        if: always()
         run: |
+          mkdir -p out
+          # keep the last good files when this run made none
+          for f in prev/*.json prev/calendar.ics; do if [ -e "$f" ] && [ ! -e "out/$(basename "$f")" ]; then cp "$f" out/ || true; fi; done
+          for d in state briefs options; do if [ -d "prev/$d" ]; then mkdir -p "out/$d"; cp -r --update=none "prev/$d/." "out/$d/" 2>/dev/null || true; fi; done
           cd out
           git init -q -b data
           git add -A
