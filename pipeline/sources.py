@@ -78,7 +78,7 @@ def get(url, src, *, params=None, headers=None, timeout=(6, 20), tries=2, pause=
         return None
     err, hard = None, False
     t0 = time.time()
-    cap = max_secs or (150 if "/options/" in url else 40)
+    cap = max_secs or (150 if "/options/" in url else 15 if src == "fred" else 40)
     if RELAY["ok"] and src in RELAY_FIRST:
         full = requests.Request("GET", url, params=params).prepare().url
         params = {"url": full}

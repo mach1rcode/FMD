@@ -226,7 +226,8 @@ def main():
     mark_am = now.replace(hour=9, minute=50, second=0, microsecond=0).timestamp()
     need_scan = prev_scan is None or "options" in force or "all" in force or \
         (trading and now.timestamp() >= mark_close and last_scan < mark_close) or \
-        (trading and mark_am <= now.timestamp() <= mark_am + 2.5 * 3600 and last_scan < mark_am)
+        (trading and mark_am <= now.timestamp() <= mark_am + 2.5 * 3600 and last_scan < mark_am) or \
+        (prev_scan and not prev_scan.get("rows") and prev_scan.get("candidates") and due("options_scan", 1))
     scan = prev_scan
     if need_scan and new.get("calendar") and src.time_left() > 240:
         def do_scan():
