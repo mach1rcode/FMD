@@ -77,10 +77,10 @@ def main():
     src.PROXY["url"] = os.environ.get("PRICE_PROXY_URL", "").strip() or settings.get("price_proxy", "")
     src.RELAY["url"] = os.environ.get("RELAY_URL", "").strip() or settings.get("relay", "")
     src.RELAY["key"] = os.environ.get("RELAY_KEY", "").strip()
-    report["relay"] = src.relay_check()
-    src.log(f"relay: {report['relay']}")
     fetched = state.setdefault("fetched", {})
     report = {"started": now.isoformat(), "parts": {}}
+    report["relay"] = src.relay_check()
+    src.log(f"relay: {report['relay']}")
 
     prev = {n: jload(prev_dir / f"{n}.json") for n in ("market", "rates", "macro", "calendar", "breadth", "news")}
     if prev["market"] is not None:
