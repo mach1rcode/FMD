@@ -1,0 +1,23 @@
+name: Tax guide data check
+
+on:
+  push:
+    branches: [main]
+    paths: ["tax/**", "tests/test_tax.py", ".github/workflows/tax.yml"]
+  pull_request:
+    paths: ["tax/**", "tests/test_tax.py"]
+  workflow_dispatch: {}
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Check tax/*.json
+        run: python tests/test_tax.py

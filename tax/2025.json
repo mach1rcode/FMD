@@ -1,0 +1,29 @@
+{
+  "year": 2025,
+  "updated": "2026-12-16",
+  "status": "final",
+  "compare_only": true,
+  "note": "Prior-year figures for the comparison column only. Standard deduction amounts are as amended by P.L. 119-21.",
+  "std_deduction": {"mfj": 31500, "hoh": 23625, "single": 15750, "mfs": 15750, "add_unmarried": 2000, "add_married": 1600},
+  "senior_deduction": {"amount": 6000, "phaseout_single": 75000, "phaseout_mfj": 150000, "rate": 0.06, "last_year": 2028},
+  "gift_estate": {"annual": 19000, "basic_exclusion": 13990000, "noncitizen_spouse": 190000, "top_rate": 0.40},
+  "amt": {"exemption": {"single": 88100, "mfj": 137000}, "phaseout": {"single": 626350, "mfj": 1252700}, "phaseout_rate": 0.25},
+  "other": {"salt_cap": 40000, "salt_cap_mfs": 20000, "salt_magi": 500000, "salt_magi_mfs": 250000, "salt_floor": 10000, "ctc": 2200, "ctc_refundable": 1700, "kiddie_unearned": 1350},
+  "social_security": {"cola": 0.025, "wage_base": 176100, "qc": 1810, "ret_under": 23400, "ret_under_mo": 1950, "ret_year": 62160, "ret_year_mo": 5180, "max_fra": 4018, "sga": 1620, "sga_blind": 2700},
+  "medicare": {"part_b": 185.00, "part_b_deductible": 257, "part_a_deductible": 1676, "magi_year": 2023, "irmaa": {"single": [106000], "mfj": [212000]}},
+  "ira": {"limit": 7000, "catchup": 1000, "trad_mfj": [126000, 146000], "trad_mfs": [0, 10000], "trad_single": [79000, 89000], "trad_spouse": [236000, 246000], "roth_mfj": [236000, 246000], "roth_mfs": [0, 10000], "roth_single": [150000, 165000]},
+  "hsa": {"self": 4300, "family": 8550, "catchup": 1000, "hdhp_min_self": 1650, "hdhp_min_family": 3300, "oop_max_self": 8300, "oop_max_family": 16600},
+  "plans": {
+    "deferral": 23500, "catchup": 7500, "catchup_6063": 11250, "roth_catchup_wages": null,
+    "dc_limit": 70000, "db_limit": 280000, "comp_limit": 350000, "hce": 160000, "key_employee": 230000,
+    "sep_max": 70000, "sep_comp": 350000, "sep_min_comp": 750,
+    "simple": 16500, "simple_catchup": 3500, "simple_catchup_6063": 5250, "simple_applicable": 17600, "simple_catchup_applicable": 3850
+  },
+  "sources": [
+    {"label": "IRS Rev. Proc. 2024-40 — 2025 gift, estate and AMT amounts", "url": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf"},
+    {"label": "IRS One, Big, Beautiful Bill provisions — 2025 standard deduction and SALT cap (P.L. 119-21)", "url": "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions"},
+    {"label": "IRS news release — 2026 and 2025 401(k) and IRA limits", "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500"},
+    {"label": "IRS Rev. Proc. 2024-25 — 2025 HSA and HDHP limits", "url": "https://www.irs.gov/pub/irs-drop/rp-24-25.pdf"},
+    {"label": "SSA 2026 COLA fact sheet — 2025 column", "url": "https://www.ssa.gov/cola/factsheets/2026.html"}
+  ]
+}

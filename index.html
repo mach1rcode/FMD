@@ -216,6 +216,58 @@ input.txt{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius
 .toast{position:fixed;left:50%;bottom:calc(24px + var(--sb));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 14px;border-radius:10px;font-size:13px;z-index:100;opacity:0;transition:opacity .2s;pointer-events:none}
 .toast.on{opacity:1}
 .footer{font-size:11.5px;color:var(--ink3);text-align:center;margin:24px 0 8px;line-height:1.5}
+
+/* tax guide */
+.txhead{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:flex-end;justify-content:space-between;margin:2px 2px 12px}
+.txh{font-size:21px;font-weight:700;letter-spacing:-.01em;line-height:1.15}
+.txtop{display:grid;gap:12px;grid-template-columns:1fr;margin-bottom:12px}
+@media(min-width:900px){.txtop{grid-template-columns:minmax(0,1.45fr) minmax(0,1fr)}}
+.txside{display:grid;gap:12px;align-content:start}
+.tcols{column-width:340px;column-gap:12px}
+.tcols>.card{break-inside:avoid;page-break-inside:avoid;margin-bottom:12px;display:block}
+table.tx td{white-space:normal}
+table.tx td.num,table.tx th{white-space:nowrap}
+table.tx tr.sub td{font-size:10.5px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.06em;padding-top:12px;border-bottom:1px solid var(--line)}
+table.tx b{font-weight:500}
+table.tx b.chg{color:var(--accent);font-weight:600}
+.bst{display:none}.bst.on{display:block}
+.bst h3{display:none;font-size:12px;font-weight:600;margin:8px 0 2px}
+.calc label{display:block;font-size:12px;color:var(--ink2);margin-bottom:4px}
+.calc input{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-family:var(--mono);font-size:15px;outline:none}
+.calc input:focus{border-color:var(--accent)}
+.calc .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.calc .out{margin-top:10px}
+.calc .big{font-family:var(--mono);font-size:22px;font-weight:500;letter-spacing:-.02em}
+.fill{height:10px;border-radius:5px;background:var(--surface2);position:relative;overflow:hidden;margin:8px 0 4px}
+.fill i{position:absolute;left:0;top:0;bottom:0;background:var(--accent);border-radius:5px}
+.ult{columns:3 110px;column-gap:14px}
+.ult div{display:grid;grid-template-columns:30px 1fr 1fr;gap:4px;padding:3px 0;border-bottom:1px solid var(--grid);break-inside:avoid;font-family:var(--mono);font-size:12px}
+.ult div span:nth-child(3){color:var(--ink3);text-align:right}
+.ult div.hd{font-family:var(--sans);font-size:10.5px;font-weight:600;color:var(--ink3);text-transform:uppercase;letter-spacing:.04em}
+.srcs{list-style:none;font-size:12.5px;line-height:1.4}
+.srcs li{padding:6px 0;border-bottom:1px solid var(--grid)}
+.srcs li:last-child{border-bottom:0}
+.printonly{display:none}
+@media(max-width:560px){.amto{display:none}}
+@media print{
+  :root,[data-theme=dark]{--bg:#fff;--surface:#fff;--surface2:#f1f1f1;--ink:#000;--ink2:#333;--ink3:#666;--line:#c9c9c9;--grid:#e6e6e6;--accent:#1d3b86;--accent-soft:#e8edf8;--warn:#8a5a10;--warn-soft:#f6ecd8;--shadow:none;color-scheme:light}
+  .hdr,#foot,.noprint,.toast,.sheet,.sheet-bg{display:none!important}
+  .printonly{display:block}
+  html,body{font-size:10.5px;background:#fff}
+  body{padding:0}
+  main.wrap{padding:0;max-width:none}
+  .card{box-shadow:none;border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+  .card h2{margin-bottom:4px;font-size:11px}
+  .txtop{display:block}
+  .txtop .card{break-inside:avoid;page-break-inside:avoid;margin-bottom:8px}
+  .txside{display:block}
+  .tcols{column-width:auto;columns:2;column-gap:8px}
+  .tcols>.card{margin-bottom:8px}
+  .bst{display:block!important}.bst h3{display:block}
+  table.t{font-size:9.5px} table.t td,table.t th{padding:2px 3px}
+  .ult div{font-size:9px;padding:1px 0}
+  @page{margin:10mm}
+}
 </style>
 </head>
 <body>
@@ -245,7 +297,7 @@ const QS = new URLSearchParams(location.search);
 const DATA = QS.get('data') || `https://raw.githubusercontent.com/${REPO}/data/`;
 const MAIN = QS.get('main') || `https://raw.githubusercontent.com/${REPO}/main/`;
 const SIFT_URL = 'https://mach1rcode.github.io/Sift/';
-const TABS = [['home','Home'],['markets','Markets'],['rates','Rates & Macro'],['calendar','Calendar'],['brief','Brief'],['options','Options'],['news','News'],['sift','Sift'],['outlast','Outlast'],['tax','Tax']];
+const TABS = [['home','Home'],['markets','Markets'],['rates','Rates & Macro'],['calendar','Calendar'],['brief','Brief'],['options','Options'],['news','News'],['taxref','Tax guide'],['sift','Sift'],['outlast','Outlast'],['tax','Tax']];
 const FILES = ['market','rates','macro','calendar','breadth','news','status','briefs/index','options/index','options/ideas','options_scan'];
 const D = {}; const BRIEF = {}; const CHARTS = {}; let chartSeq = 0;
 const LS = {get(k,d){try{const v=localStorage.getItem('fmd-'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
@@ -868,6 +920,235 @@ VIEWS.news = () => {
   <div class="note">X (Twitter) needs a paid API, so it is not included.</div>`;
 };
 
+/* ---------------- Tax guide (data: tax/*.json on the main branch; one file per tax year) */
+const TAXST=[['single','Single'],['mfj','Joint'],['mfs','Separate'],['hoh','Head of household'],['trust','Trusts']];
+const TAXSTL={single:'Single',mfj:'Married filing jointly and surviving spouses',mfs:'Married filing separately',hoh:'Head of household',trust:'Estates and trusts'};
+const TAXG={idx:LS.get('c-taxidx',null), f:{}, busy:false, fresh:false, tried:{}, err:null};
+let taxYear=null; // null = automatic: the current tax year (Eastern time), so the guide moves to the new year on Jan 1
+let taxSt=LS.get('taxSt','mfj'), taxInc=LS.get('taxInc',150000), rmdBal=LS.get('rmdBal',500000), rmdAge=LS.get('rmdAge',75);
+async function getMain(p){ const r=await fetch(MAIN+p,{cache:'no-cache'}); if(!r.ok) throw new Error('HTTP '+r.status+' for '+p); return r.json(); }
+function taxFull(){ return (TAXG.idx?.years||[]).filter(e=>!e.compare_only).map(e=>e.year).sort((a,b)=>a-b); }
+function taxListed(y){ return (TAXG.idx?.years||[]).some(e=>e.year===y); }
+function taxAuto(){ const cy=+et().iso.slice(0,4), ys=taxFull(); if(ys.includes(cy)) return cy; const past=ys.filter(y=>y<cy); return past.length?past[past.length-1]:ys[0]; }
+function taxSel(){ const ys=taxFull(); return taxYear&&ys.includes(taxYear)?taxYear:taxAuto(); }
+function taxFile(y){ if(TAXG.f[y]) return TAXG.f[y]; const c=LS.get('c-tax'+y,null); if(c) TAXG.f[y]=c; return c||null; }
+function taxNeedsLoad(){ if(TAXG.busy||TAXG.err) return false; if(!TAXG.fresh) return true; const y=taxSel(); return [y,y-1].some(v=>taxListed(v)&&!TAXG.tried[v]); }
+async function taxLoad(){
+  if(TAXG.busy) return; TAXG.busy=true;
+  try{
+    if(!TAXG.fresh){ try{ TAXG.idx=await getMain('tax/index.json'); LS.set('c-taxidx',TAXG.idx); }catch(e){ if(!TAXG.idx) throw e; } TAXG.fresh=true; }
+    const y=taxSel();
+    for(const v of [y,y-1]){
+      if(!taxListed(v)||TAXG.tried[v]) continue; TAXG.tried[v]=1;
+      try{ TAXG.f[v]=await getMain(`tax/${v}.json`); LS.set('c-tax'+v,TAXG.f[v]); }catch(e){ if(v===y&&!taxFile(v)) throw e; }
+    }
+    TAXG.err=null;
+  }catch(e){ TAXG.err=e.message||String(e); }
+  TAXG.busy=false; if(route==='taxref') render(true);
+}
+function usd(v,dec){ if(!ok(v)||typeof v!=='number') return '–'; const d=dec!=null?dec:(Math.round(v)!==v?2:0); return (v<0?MINUS:'')+'$'+Math.abs(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d}); }
+function usdK(v){ return ok(v)&&v%1000===0&&Math.abs(v)>=1000 ? '$'+(v/1000).toLocaleString('en-US')+'K' : usd(v); }
+function usdR(r){ return Array.isArray(r)&&r.length===2 ? `${usdK(r[0])}–${usdK(r[1])}` : '–'; }
+function pc(v,d=1){ return ok(v) ? (+(v*100).toFixed(d))+'%' : '–'; }
+function longDate(iso){ if(!iso) return ''; const [y,m,d]=iso.split('-').map(Number); return `${MON[m-1]} ${d}, ${y}`; }
+function taxCmp(rows, cur, prev, y){
+  const hp=!!prev, cols=hp?3:2;
+  let h=`<table class="t tx"><tr><th class="l"></th>${hp?`<th>${y-1}</th>`:''}<th>${y}</th></tr>`;
+  for(const r of rows){
+    if(r[0]==='§'){ h+=`<tr class="sub"><td colspan="${cols}">${r[1]}</td></tr>`; continue; }
+    const [lab,get,fmt=usd]=r; let a=null,b=null;
+    try{ b=get(cur); }catch(e){} if(hp){ try{ a=get(prev); }catch(e){} }
+    const fa = a==null?'<span class="mut">–</span>':fmt(a);
+    const fb = b==null?'<span class="chip warn">Pending</span>':fmt(b);
+    const chg = hp && a!=null && b!=null && JSON.stringify(a)!==JSON.stringify(b);
+    h+=`<tr><td>${lab}</td>${hp?`<td class="num mut">${fa}</td>`:''}<td class="num"><b class="${chg?'chg':''}">${fb}</b></td></tr>`;
+  }
+  return h+'</table>';
+}
+function taxCalc(rows, inc){
+  let t=0, i=0;
+  for(let k=0;k<rows.length;k++){ const lo=rows[k][0], hi=rows[k+1]?rows[k+1][0]:Infinity; if(inc>lo){ t+=(Math.min(inc,hi)-lo)*rows[k][1]; i=k; } }
+  const hi=rows[i+1]?rows[i+1][0]:null;
+  return {tax:t, marg:rows[i][1], eff:inc>0?t/inc:0, room:hi!=null?hi-Math.max(inc,0):null, lo:rows[i][0], hi, next:rows[i+1]?.[1]};
+}
+function taxCalcOut(d){
+  const st=taxSt, rows=d.brackets[st], inc=Math.max(0,taxInc||0), r=taxCalc(rows,inc), cg=d.cap_gains[st];
+  const cgr = inc<=cg[0]?0:inc<=cg[1]?.15:.20;
+  const span=r.hi!=null?r.hi-r.lo:null, posn=span?Math.min(1,(inc-r.lo)/span):1;
+  return `<div class="row between"><div><div class="small mut">Federal income tax</div><div class="big">${usd(Math.round(r.tax))}</div></div>
+    <div style="text-align:right"><div class="small mut">Marginal · effective</div><div class="num" style="font-size:15px">${pc(r.marg,0)} · ${pc(r.eff,1)}</div></div></div>
+    <div class="fill" title="Position in the ${pc(r.marg,0)} bracket"><i style="width:${(posn*100).toFixed(1)}%"></i></div>
+    <div class="kv">${r.room!=null?`<div>Room left in the ${pc(r.marg,0)} bracket</div><div>${usd(r.room)}</div><div>Next bracket</div><div>${pc(r.next,0)} over ${usd(r.hi)}</div>`:`<div>Top bracket</div><div>${pc(r.marg,0)} over ${usd(r.lo)}</div>`}
+    <div>Long-term gain rate at this income</div><div>${pc(cgr,0)}</div></div>`;
+}
+function rmdOut(d){
+  const ult=d.fixed.ult, age=Math.round(rmdAge||0), bal=Math.max(0,rmdBal||0), div=ult[String(Math.min(age,120))];
+  if(!div||age<72) return `<div class="small" style="color:var(--ink2)">The table starts at age 72. RMDs start at age ${d.fixed.rmd_age.map(x=>`${x[1]} (born ${x[0]})`).join(' or ')}.</div>`;
+  return `<div class="row between"><div><div class="small mut">Required distribution for ${d.year}</div><div class="big">${usd(Math.round(bal/div))}</div></div>
+    <div style="text-align:right"><div class="small mut">Divisor · share</div><div class="num" style="font-size:15px">${div.toFixed(1)} · ${pc(1/div,2)}</div></div></div>`;
+}
+function irmaaTable(m){
+  const ir=m.irmaa, n=ir.b.length, s=ir.single, j=ir.mfj;
+  const rg=(a,i)=> i===n-1?`${usd(a[n-2])}+` : i===n-2?`< ${usd(a[i])}` : `≤ ${usd(a[i])}`;
+  let h=`<div class="tscroll"><table class="t tx"><tr><th class="l">MAGI single</th><th>Joint</th><th>Part B</th><th>Part D +</th></tr>`;
+  for(let i=0;i<n;i++) h+=`<tr><td class="num">${rg(s,i)}</td><td class="num">${rg(j,i)}</td><td class="num"><b>${usd(ir.b[i],2)}</b></td><td class="num">${ir.d[i]?usd(ir.d[i],2):'–'}</td></tr>`;
+  h+=`</table></div><div class="note">Each row starts above the row before it. Married filing separately (lived with spouse): ${usd(ir.mfs[0])} or less pays ${usd(ir.b[0],2)}; above that, ${usd(ir.b[n-2],2)} up to ${usd(ir.mfs[1]-1)} and ${usd(ir.b[n-1],2)} from ${usd(ir.mfs[1])}. Part D amounts add to the plan premium.</div>`;
+  return h;
+}
+VIEWS.taxref = () => {
+  if(taxNeedsLoad()) setTimeout(taxLoad,0);
+  const y=taxSel(), d=y?taxFile(y):null;
+  if(!d) return TAXG.err ? `<div class="card"><div class="empty">Could not get the tax guide data (${esc(TAXG.err)}). <button class="btn sec" id="taxRetry" style="margin-left:6px">Try again</button></div></div>` : loadingView();
+  const p=taxFile(y-1), cy=+et().iso.slice(0,4), ys=taxFull(), later=ys.filter(v=>v>y);
+  const ss=d.social_security, md=d.medicare, ir=d.ira, hs=d.hsa, pl=d.plans, ge=d.gift_estate, sd=d.std_deduction, am=d.amt, ot=d.other, fx=d.fixed, sn=d.senior_deduction;
+  let banner='';
+  if(y>cy) banner=`<div class="chip acc">Takes effect Jan 1, ${y}. From that date this tab opens on ${y}.</div>`;
+  else if(y===cy && later.length && !taxYear) banner=`<div class="chip acc noprint">${later[0]} figures are ready <button class="noprint" data-tyr="${later[0]}" style="color:inherit;text-decoration:underline;font-weight:600;margin-left:4px">Preview</button></div>`;
+  else if(y<cy) banner=`<div class="chip warn">${cy} figures are not in yet. This shows ${y}.</div>`;
+  if(d.status==='partial') banner+=` <div class="chip warn">Some ${y} items are not published yet: ${esc((d.pending||[]).join(', '))}</div>`;
+  const yearSeg = ys.length>1 ? `<span class="seg noprint">${ys.map(v=>`<button data-tyr="${v}" class="${v===y?'on':''}">${v}${v===cy?' · now':''}</button>`).join('')}</span>` : '';
+  const head=`<div class="txhead"><div><div class="txh">Federal tax reference <span class="num">${y}</span></div>
+    <div class="small mut" style="margin-top:3px">Tax year ${y} · updated ${longDate(d.updated)} · figures from IRS, SSA and CMS releases${p?` · ${y-1} shown for comparison`:''}</div>
+    ${banner?`<div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap">${banner}</div>`:''}</div>
+    <div class="row noprint" style="gap:8px;flex-wrap:wrap">${yearSeg}<button class="btn sec" id="btnPrint">Print or save PDF</button></div></div>`;
+
+  const brk = `<div class="card"><h2>Income tax brackets<span class="r noprint">Taxable income</span></h2>
+    <div class="seg noprint" data-seg="taxst" style="margin-bottom:8px">${TAXST.map(([k,l])=>`<button data-s="${k}" class="${k===taxSt?'on':''}">${l}</button>`).join('')}</div>
+    ${TAXST.map(([k])=>{ const rows=d.brackets[k]; return `<div class="bst ${k===taxSt?'on':''}"><h3>${TAXSTL[k]}</h3><div class="tscroll"><table class="t tx"><tr><th class="l">Over</th><th>Not over</th><th>Tax is</th><th>+ Rate</th><th class="amto">Of amount over</th></tr>${rows.map((r,i)=>`<tr><td class="num">${usd(r[0])}</td><td class="num">${rows[i+1]?usd(rows[i+1][0]):'and up'}</td><td class="num">${usd(r[2])}</td><td class="num"><b>${pc(r[1],0)}</b></td><td class="num mut amto">${usd(r[0])}</td></tr>`).join('')}</table></div></div>`; }).join('')}
+    <div class="note noprint">${TAXSTL[taxSt]}. Source: ${esc((d.sources[0]?.label||'').split(' — ')[0])}.</div></div>`;
+  const calc = `<div class="card calc noprint"><h2>Quick tax estimate<span class="r">${TAXST.find(x=>x[0]===taxSt)[1]}</span></h2>
+    <label for="taxInc">Taxable income (after deductions)</label><input id="taxInc" inputmode="numeric" value="${(taxInc||0).toLocaleString('en-US')}" autocomplete="off">
+    <div class="out" id="taxOut">${taxCalcOut(d)}</div><div class="note">Ordinary rates only. It does not apply the lower rates on long-term gains and qualified dividends, or credits.</div></div>`;
+  const cgT = `<div class="card"><h2>Long-term capital gains and qualified dividends</h2><table class="t tx"><tr><th class="l">Taxable income</th><th>0% up to</th><th>15% up to</th><th>20% over</th></tr>
+    ${TAXST.map(([k])=>{ const c=d.cap_gains[k]; return `<tr><td>${k==='mfj'?'Joint':k==='trust'?'Estates and trusts':TAXSTL[k]}</td><td class="num">${usd(c[0])}</td><td class="num">${usd(c[1])}</td><td class="num">${usd(c[1])}</td></tr>`; }).join('')}</table>
+    <div class="note">Net investment income tax: ${pc(fx.niit.rate,1)} on the smaller of net investment income or MAGI over ${usd(fx.niit.single)} single, ${usd(fx.niit.mfj)} joint, ${usd(fx.niit.mfs)} separate (not indexed).</div></div>`;
+
+  const cards=[];
+  const stdCard=(`<div class="card"><h2>Standard deduction</h2>${taxCmp([
+    ['Married filing jointly, surviving spouse', x=>x.std_deduction.mfj],
+    ['Head of household', x=>x.std_deduction.hoh],
+    ['Single or married filing separately', x=>x.std_deduction.single],
+    ['§','Add for age 65+ or blind (each)'],
+    ['Single or head of household', x=>x.std_deduction.add_unmarried],
+    ['Married (joint or separate)', x=>x.std_deduction.add_married],
+    ['§','Senior deduction, age 65+ (2025–'+(sn?.last_year||2028)+')'],
+    ['Per person, before phase-out', x=>x.senior_deduction.amount],
+    ['Phase-out starts, MAGI single', x=>x.senior_deduction.phaseout_single],
+    ['Phase-out starts, MAGI joint', x=>x.senior_deduction.phaseout_mfj],
+  ], d, p, y)}<div class="note">The senior deduction goes down by ${pc(sn?.rate||.06,0)} of MAGI over the phase-out start. You can take it with the standard deduction or when you itemize.</div></div>`);
+  cards.push(`<div class="card"><h2>Gift and estate tax</h2>${taxCmp([
+    ['Annual gift exclusion, per recipient', x=>x.gift_estate.annual],
+    ['Basic exclusion (estate, gift, GST)', x=>x.gift_estate.basic_exclusion],
+    ['Annual gifts to a non-citizen spouse', x=>x.gift_estate.noncitizen_spouse],
+    ['Top estate and gift tax rate', x=>x.gift_estate.top_rate, v=>pc(v,0)],
+  ], d, p, y)}</div>`);
+  cards.push(`<div class="card"><h2>Social Security</h2>${taxCmp([
+    ['Cost-of-living adjustment (January)', x=>x.social_security.cola, v=>pc(v,1)],
+    ['Taxable wage base (OASDI)', x=>x.social_security.wage_base],
+    ['Medicare (HI) wage base', x=>'none', v=>'No limit'],
+    ['Earnings for one quarter of coverage', x=>x.social_security.qc],
+    ['Maximum benefit at full retirement age (monthly)', x=>x.social_security.max_fra],
+    ['§','Retirement earnings test'],
+    ['Under full retirement age (−$1 per $2 over)', x=>[x.social_security.ret_under,x.social_security.ret_under_mo], v=>`${usd(v[0])}/yr<br><span class="tiny mut">${usd(v[1])}/mo</span>`],
+    ['Year you reach it (−$1 per $3 over)', x=>[x.social_security.ret_year,x.social_security.ret_year_mo], v=>`${usd(v[0])}/yr<br><span class="tiny mut">${usd(v[1])}/mo</span>`],
+    ['§','Disability'],
+    ['Substantial gainful activity, monthly', x=>x.social_security.sga],
+    ['Same, if blind', x=>x.social_security.sga_blind],
+  ], d, p, y)}<div class="note">The year-you-reach-it test counts only earnings in the months before full retirement age. There is no test from that month on.</div></div>`);
+  cards.push(`<div class="card"><h2>Taxes on Social Security benefits</h2><table class="t tx"><tr><th class="l">Provisional income</th><th>Single</th><th>Joint</th></tr>
+    <tr><td>Not taxable</td><td class="num">under ${usdK(fx.ss_taxability.single[0])}</td><td class="num">under ${usdK(fx.ss_taxability.mfj[0])}</td></tr>
+    <tr><td>Up to 50% taxable</td><td class="num">${usdR(fx.ss_taxability.single)}</td><td class="num">${usdR(fx.ss_taxability.mfj)}</td></tr>
+    <tr><td>Up to 85% taxable</td><td class="num">over ${usdK(fx.ss_taxability.single[1])}</td><td class="num">over ${usdK(fx.ss_taxability.mfj[1])}</td></tr></table>
+    <div class="note">Provisional income = AGI + tax-exempt interest + half of the benefits. Married filing separately and living together: up to 85% is taxable. These thresholds are not indexed.</div></div>`);
+  cards.push(`<div class="card"><h2>Full retirement age</h2><table class="t tx"><tr><th class="l">Born</th><th>Full retirement age</th><th>Cut at 62</th></tr>
+    ${fx.fra.map(r=>`<tr><td>${esc(r[0])}</td><td class="num">${esc(r[1])}</td><td class="num">${r[2].toFixed(2)}%</td></tr>`).join('')}</table>
+    <div class="note">Delayed retirement credit: ${pc(fx.drc,0)} a year (born 1943 or later), from full retirement age until benefits start or age 70.</div></div>`);
+  cards.push(`<div class="card"><h2>Medicare</h2>${taxCmp([
+    ['Part B standard premium (monthly)', x=>x.medicare.part_b, v=>usd(v,2)],
+    ['Part B deductible (yearly)', x=>x.medicare.part_b_deductible],
+    ['Part A hospital deductible (per benefit period)', x=>x.medicare.part_a_deductible],
+    ['IRMAA starts above, MAGI single', x=>x.medicare.irmaa.single[0]],
+    ['IRMAA starts above, MAGI joint', x=>x.medicare.irmaa.mfj[0]],
+  ], d, p, y)}<h2 style="margin-top:14px">${y} IRMAA <span class="r">from ${md.magi_year} MAGI</span></h2>${irmaaTable(md)}</div>`);
+  cards.push(`<div class="card"><h2>Traditional and Roth IRAs</h2>${taxCmp([
+    ['Contribution limit', x=>x.ira.limit],
+    ['Catch-up, age 50+', x=>x.ira.catchup],
+    ['§','Traditional IRA deduction phase-out (MAGI), in a workplace plan'],
+    ['Single or head of household', x=>x.ira.trad_single, usdR],
+    ['Married filing jointly', x=>x.ira.trad_mfj, usdR],
+    ['Married filing separately', x=>x.ira.trad_mfs, usdR],
+    ['Not in a plan, spouse is (joint)', x=>x.ira.trad_spouse, usdR],
+    ['§','Roth IRA contribution phase-out (MAGI)'],
+    ['Single, head of household, or separate and lived apart', x=>x.ira.roth_single, usdR],
+    ['Married filing jointly', x=>x.ira.roth_mfj, usdR],
+    ['Married filing separately, lived together', x=>x.ira.roth_mfs, usdR],
+  ], d, p, y)}</div>`);
+  cards.push(`<div class="card"><h2>Health savings accounts</h2>${taxCmp([
+    ['Contribution, self-only', x=>x.hsa.self],
+    ['Contribution, family', x=>x.hsa.family],
+    ['Catch-up, age 55+', x=>x.hsa.catchup],
+    ['§','High-deductible health plan'],
+    ['Minimum deductible, self-only', x=>x.hsa.hdhp_min_self],
+    ['Minimum deductible, family', x=>x.hsa.hdhp_min_family],
+    ['Out-of-pocket maximum, self-only', x=>x.hsa.oop_max_self],
+    ['Out-of-pocket maximum, family', x=>x.hsa.oop_max_family],
+  ], d, p, y)}</div>`);
+  cards.push(`<div class="card"><h2>Workplace plans</h2>${taxCmp([
+    ['401(k), 403(b), 457(b) deferral', x=>x.plans.deferral],
+    ['Catch-up, age 50–59 and 64+', x=>x.plans.catchup],
+    ['Catch-up, age 60–63', x=>x.plans.catchup_6063],
+    ['Catch-up must be Roth if prior-year FICA wages are over', x=>x.plans.roth_catchup_wages],
+    ['§','Plan limits'],
+    ['Defined contribution, annual additions', x=>x.plans.dc_limit],
+    ['Defined benefit, annual benefit', x=>x.plans.db_limit],
+    ['Compensation limit', x=>x.plans.comp_limit],
+    ['Highly compensated employee', x=>x.plans.hce],
+    ['Key employee (officer)', x=>x.plans.key_employee],
+  ], d, p, y)}<div class="note">Age 60–63 means the age on Dec 31. Some 403(b) and governmental 457(b) participants can use other special catch-ups.</div></div>`);
+  cards.push(`<div class="card"><h2>SEP and SIMPLE IRAs</h2>${taxCmp([
+    ['SEP maximum contribution', x=>x.plans.sep_max],
+    ['SEP compensation limit', x=>x.plans.sep_comp],
+    ['SEP minimum pay to cover an employee', x=>x.plans.sep_min_comp],
+    ['§','SIMPLE IRA and SIMPLE 401(k)'],
+    ['Deferral', x=>x.plans.simple],
+    ['Catch-up, age 50–59 and 64+', x=>x.plans.simple_catchup],
+    ['Catch-up, age 60–63', x=>x.plans.simple_catchup_6063],
+    ['Deferral, plans that use the higher limit', x=>x.plans.simple_applicable],
+    ['Catch-up, plans that use the higher limit', x=>x.plans.simple_catchup_applicable],
+  ], d, p, y)}<div class="note">The higher SIMPLE limits apply to employers with 25 or fewer employees, or to larger employers that make a higher contribution.</div></div>`);
+  cards.push(`<div class="card"><h2>Other planning numbers</h2>${taxCmp([
+    ['§','Alternative minimum tax'],
+    ['Exemption, single', x=>x.amt.exemption.single],
+    ['Exemption, joint', x=>x.amt.exemption.mfj],
+    ['Phase-out starts, single', x=>x.amt.phaseout.single],
+    ['Phase-out starts, joint', x=>x.amt.phaseout.mfj],
+    ['Phase-out rate', x=>x.amt.phaseout_rate, v=>pc(v,0)],
+    ['§','State and local tax (SALT) deduction'],
+    ['Cap (separate: half)', x=>x.other.salt_cap],
+    ['Cap goes down above MAGI (separate: half)', x=>x.other.salt_magi],
+    ['§','Family'],
+    ['Child tax credit, per child', x=>x.other.ctc],
+    ['Refundable part', x=>x.other.ctc_refundable],
+    ['Kiddie tax: unearned income over', x=>2*x.other.kiddie_unearned],
+  ], d, p, y)}<div class="note">SALT: the cap goes down by 30% of MAGI over the threshold, but not below ${usd(ot.salt_floor)}. Additional Medicare tax: ${pc(fx.addl_medicare.rate,1)} on wages and self-employment income over ${usd(fx.addl_medicare.single)} single, ${usd(fx.addl_medicare.mfj)} joint, ${usd(fx.addl_medicare.mfs)} separate.</div></div>`);
+  const ages=Object.keys(fx.ult).map(Number).sort((a,b)=>a-b);
+  cards.push(`<div class="card"><h2>Required minimum distributions</h2>
+    <div class="small" style="color:var(--ink2);margin-bottom:8px">RMDs start at age ${fx.rmd_age.map(x=>`<b>${x[1]}</b> (born ${x[0]})`).join(', ')}. Use this table unless the only beneficiary is a spouse more than 10 years younger.</div>
+    <div class="calc noprint" style="background:var(--surface2);border-radius:12px;padding:10px;margin-bottom:10px"><div class="two"><div><label for="rmdBal">Balance on Dec 31, ${y-1}</label><input id="rmdBal" inputmode="numeric" value="${(rmdBal||0).toLocaleString('en-US')}" autocomplete="off"></div>
+    <div><label for="rmdAge">Age at end of ${y}</label><input id="rmdAge" inputmode="numeric" value="${rmdAge||''}" autocomplete="off"></div></div><div class="out" id="rmdOut">${rmdOut(d)}</div></div>
+    <div class="ult"><div class="hd"><span>Age</span><span>Divisor</span><span>Share</span></div>${ages.map(a=>`<div><span>${a===120?'120+':a}</span><span>${fx.ult[a].toFixed(1)}</span><span>${(100/fx.ult[a]).toFixed(2)}%</span></div>`).join('')}</div>
+    <div class="note">Uniform Lifetime Table (IRS Pub. 590-B, Table III). Share = 1 ÷ divisor.</div></div>`);
+  const srcs=[...d.sources, ...(p?.sources||[]).map(s=>({...s, label:`${y-1}: ${s.label}`}))];
+  cards.push(`<div class="card"><h2>Sources</h2><ul class="srcs">${srcs.map(s=>`<li><a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a></li>`).join('')}</ul>
+    <div class="note">Federal figures only. For reference and planning. Not tax or legal advice. Check the source before you act on a number.</div></div>`);
+
+  return `${head}<div class="printonly small" style="margin-bottom:6px;color:#555">Printed ${longDate(et().iso)} · federal figures for tax year ${y} from IRS, SSA and CMS releases. Not tax or legal advice.</div>
+    <div class="txtop"><div class="txside">${brk}${cgT}</div><div class="txside">${calc}${stdCard}</div></div>
+    <div class="tcols">${cards.join('')}</div>
+    <div class="note" style="margin:4px 2px 0">Values in <b style="color:var(--accent)">blue</b> changed from ${y-1}. The guide moves to the new tax year on Jan 1 (Eastern time) when that year's file is ready.</div>`;
+};
+function taxNum(s){ const v=+String(s).replace(/[^0-9.]/g,''); return Number.isFinite(v)?v:0; }
+
 /* ---------------- Apps */
 VIEWS.sift = () => `<div class="row between" style="margin-bottom:10px"><div><b>Sift</b> <span class="small mut">S&amp;P 500 screener from SEC filings</span></div><a class="btn sec" href="${SIFT_URL}" target="_blank" rel="noopener">Open in a new tab</a></div><iframe class="appframe" src="${SIFT_URL}" title="Sift" loading="lazy"></iframe>`;
 function stubApp(key, name, tag, items, note){
@@ -951,12 +1232,15 @@ function render(keepScroll){
   for(const k in CHARTS) delete CHARTS[k];
   const y=window.scrollY;
   let html=''; try{ html=VIEWS[route](routeSub); }catch(e){ console.error(e); html=`<div class="card"><div class="empty">Something went wrong in this view: ${esc(e.message)}</div></div>`; }
+  const act=document.activeElement, aid=act&&act.id&&act.tagName==='INPUT'&&$('#view').contains(act)?act.id:null, asel=aid?[act.selectionStart,act.selectionEnd]:null;
   $('#view').innerHTML=html; $('#view').dataset.r=route;
+  if(aid){ const el=document.getElementById(aid); if(el){ el.focus({preventScroll:true}); try{ el.setSelectionRange(...asel); }catch(e){} } }
   drawCharts($('#view'));
   if(route==='brief' && briefShowFull) fillBriefFrame();
   if(keepScroll) window.scrollTo(0,y);
   const tab=$('.tab.on'); if(tab && !keepScroll) tab.scrollIntoView({inline:'nearest',block:'nearest'});
-  $('#foot').innerHTML=`FMD · For internal research purposes only. Not a recommendation.<br>Data: Yahoo Finance, Cboe, FRED, U.S. Treasury, Federal Reserve, BLS, BEA, Census, TreasuryDirect, Nasdaq, Hacker News.`;
+  $('#foot').innerHTML = route==='taxref' ? `FMD · For internal research purposes only. Not tax or legal advice.<br>Tax guide data: IRS, Social Security Administration, Centers for Medicare &amp; Medicaid Services.`
+    : `FMD · For internal research purposes only. Not a recommendation.<br>Data: Yahoo Finance, Cboe, FRED, U.S. Treasury, Federal Reserve, BLS, BEA, Census, TreasuryDirect, Nasdaq, Hacker News.`;
 }
 document.addEventListener('click', ev=>{
   const t=ev.target.closest('button,[data-m],[data-hn]'); if(!t) return;
@@ -968,13 +1252,17 @@ document.addEventListener('click', ev=>{
   if(t.id==='btnRej'){ showRejected=!showRejected; render(true); return; }
   if(seg==='calmin'){ calMin=+t.dataset.v; LS.set('calmin',calMin); render(true); return; }
   if(seg==='news'){ newsTab=t.dataset.n; LS.set('newsTab',newsTab); render(true); return; }
+  if(seg==='taxst'){ taxSt=t.dataset.s; LS.set('taxSt',taxSt); render(true); return; }
+  if(t.dataset.tyr){ taxYear=+t.dataset.tyr; if(taxYear===taxAuto()) taxYear=null; render(true); return; }
+  if(t.id==='btnPrint'){ window.print(); return; }
+  if(t.id==='taxRetry'){ TAXG.err=null; TAXG.fresh=false; TAXG.tried={}; render(true); return; }
   if(seg==='theme'){ LS.set('theme',t.dataset.t); applyTheme(); openSettings(); render(true); return; }
   if(t.dataset.cf){ calFilter=t.dataset.cf; LS.set('calf',calFilter); render(true); return; }
   if(t.dataset.bd!==undefined && t.dataset.bd){ briefDate=t.dataset.bd; location.hash='#brief/'+briefDate; return; }
   if(t.dataset.m){ openMacro = openMacro===t.dataset.m ? null : t.dataset.m; render(true); return; }
   if(t.dataset.hn){ ev.preventDefault(); window.open(t.dataset.hn,'_blank','noopener'); return; }
   if(t.id==='btnFull'){ briefShowFull=!briefShowFull; render(true); return; }
-  if(t.id==='btnRefresh'){ load(true); return; }
+  if(t.id==='btnRefresh'){ if(route==='taxref'){ TAXG.err=null; TAXG.fresh=false; TAXG.tried={}; } load(true); return; }
   if(t.id==='btnTheme'){ const cur=document.documentElement.dataset.theme; LS.set('theme',cur==='dark'?'light':'dark'); applyTheme(); render(true); return; }
   if(t.id==='btnSettings'){ openSettings(); return; }
   if(t.id==='closeSheet'){ closeSheet(); return; }
@@ -988,7 +1276,12 @@ document.addEventListener('change', ev=>{
   if(ev.target.id==='urlOutlast'){ LS.set('url-outlast', ev.target.value.trim()); }
   if(ev.target.id==='urlTax'){ LS.set('url-tax', ev.target.value.trim()); }
 });
-document.addEventListener('input', ev=>{ if(ev.target.id==='calq'){ calQ=ev.target.value; clearTimeout(window._cq); window._cq=setTimeout(()=>{ render(true); const i=$('#calq'); if(i){ i.focus(); i.setSelectionRange(calQ.length,calQ.length); } },250); } });
+document.addEventListener('input', ev=>{ const tid=ev.target.id;
+  if(tid==='taxInc'||tid==='rmdBal'||tid==='rmdAge'){ const v=taxNum(ev.target.value); const d=taxFile(taxSel()); if(!d) return;
+    if(tid==='taxInc'){ taxInc=v; LS.set('taxInc',v); $('#taxOut').innerHTML=taxCalcOut(d); }
+    else { if(tid==='rmdBal'){ rmdBal=v; LS.set('rmdBal',v); } else { rmdAge=v; LS.set('rmdAge',v); } $('#rmdOut').innerHTML=rmdOut(d); }
+    return; }
+  if(ev.target.id==='calq'){ calQ=ev.target.value; clearTimeout(window._cq); window._cq=setTimeout(()=>{ render(true); const i=$('#calq'); if(i){ i.focus(); i.setSelectionRange(calQ.length,calQ.length); } },250); } });
 $('#sheetBg').addEventListener('click', closeSheet);
 window.addEventListener('hashchange', ()=>{ const r=route; parseHash(); if(route==='brief' && routeSub) briefDate=routeSub; if(route==='options' && routeSub) optDate=routeSub; render(); if(r!==route) window.scrollTo(0,0); });
 let rz; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(()=>drawCharts($('#view')),150); });

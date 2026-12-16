@@ -15,6 +15,7 @@ Open: https://mach1rcode.github.io/FMD/
 | Brief | Each morning brief: regime, score, top 3, live triggers, scenarios, snapshot levels with live prices, scorecard, changes, and the full email |
 | Options | The daily option search (earnings trades, index spreads, LEAPS, long shots, rejects), the model earnings scan (implied vs past moves, EV check for +200%, call and put spreads, flow), and the idea tracker that prices each flagged contract every day |
 | News | Yahoo Finance and Hacker News |
+| Tax guide | Federal tax reference for the year: brackets for each filing status, capital gains, standard and senior deduction, gift and estate, Social Security, Medicare and IRMAA, IRA, HSA, workplace plans, SEP and SIMPLE, AMT, SALT, the Uniform Lifetime Table, with the prior year beside each item. It has a quick tax estimate, an RMD calculator, a print view and links to every source |
 | Sift | The Sift screener, inside the dashboard |
 | Outlast, Tax | Placeholders. Put a web address in Settings › Apps to open the app here |
 
@@ -90,6 +91,14 @@ Settings › Data status in the app shows which sources worked in the last run. 
 - `FINNHUB_API_KEY` (repository secret): a free Finnhub key, if the Nasdaq earnings calendar stops working.
 - `config/settings.json`: earnings list size, key earnings tickers, the price proxy, contact email.
 
+## Tax guide data
+
+- One file for each tax year in `tax/` (`2026.json`, `2027.json`), listed in `tax/index.json`. `2025.json` holds only the prior-year column for 2026.
+- Every number comes from an official release: IRS revenue procedures and notices, the SSA COLA fact sheet, the CMS Medicare fact sheet and IRS Pub. 590-B. Each file lists its sources.
+- The tab opens on the current tax year (Eastern time). On Jan 1 it moves to the new year by itself, if that year's file is in `tax/`. Before then, the next year shows as a preview.
+- A scheduled task makes next year's file on Dec 2 and checks it again on Jan 2. `status: "partial"` and `pending` mark items that are not published yet.
+- `python tests/test_tax.py` checks the files: bracket math against the IRS base-tax column, threshold order, and changes from the prior year. The "Tax guide data check" workflow runs it on each change.
+
 ## Files
 
 | File | Purpose |
@@ -110,6 +119,7 @@ Settings › Data status in the app shows which sources worked in the last run. 
 | `options/` | Daily option search files |
 | `config/` | Alert rules, settings, official release dates |
 | `briefs/` | Morning briefs |
+| `tax/` | Tax guide data, one file per tax year |
 | `tests/` | Checks for alerts, calendar rules and the brief parser; `fake_build.py` makes sample data for previews |
 
 Preview with sample data: `python tests/fake_build.py --out sample`, then serve the folder and open `index.html?data=sample/`.

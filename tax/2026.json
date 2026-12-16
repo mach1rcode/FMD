@@ -1,0 +1,86 @@
+{
+  "year": 2026,
+  "updated": "2026-12-16",
+  "status": "final",
+  "pending": [],
+  "brackets": {
+    "single": [[0, 0.1, 0], [12400, 0.12, 1240], [50400, 0.22, 5800], [105700, 0.24, 17966], [201775, 0.32, 41024], [256225, 0.35, 58448], [640600, 0.37, 192979.25]],
+    "mfj": [[0, 0.1, 0], [24800, 0.12, 2480], [100800, 0.22, 11600], [211400, 0.24, 35932], [403550, 0.32, 82048], [512450, 0.35, 116896], [768700, 0.37, 206583.5]],
+    "mfs": [[0, 0.1, 0], [12400, 0.12, 1240], [50400, 0.22, 5800], [105700, 0.24, 17966], [201775, 0.32, 41024], [256225, 0.35, 58448], [384350, 0.37, 103291.75]],
+    "hoh": [[0, 0.1, 0], [17700, 0.12, 1770], [67450, 0.22, 7740], [105700, 0.24, 16155], [201750, 0.32, 39207], [256200, 0.35, 56631], [640600, 0.37, 191171]],
+    "trust": [[0, 0.1, 0], [3300, 0.24, 330], [11700, 0.35, 2346], [16000, 0.37, 3851]]
+  },
+  "cap_gains": {
+    "single": [49450, 545500],
+    "mfj": [98900, 613700],
+    "mfs": [49450, 306850],
+    "hoh": [66200, 579600],
+    "trust": [3300, 16250]
+  },
+  "std_deduction": {"mfj": 32200, "hoh": 24150, "single": 16100, "mfs": 16100, "add_unmarried": 2050, "add_married": 1650},
+  "senior_deduction": {"amount": 6000, "phaseout_single": 75000, "phaseout_mfj": 150000, "rate": 0.06, "last_year": 2028},
+  "gift_estate": {"annual": 19000, "basic_exclusion": 15000000, "noncitizen_spouse": 194000, "top_rate": 0.4},
+  "amt": {
+    "exemption": {"single": 90100, "mfj": 140200, "mfs": 70100, "trust": 31400},
+    "phaseout": {"single": 500000, "mfj": 1000000, "mfs": 500000, "trust": 104800},
+    "phaseout_rate": 0.5,
+    "rate28_over": 244500,
+    "rate28_over_mfs": 122250
+  },
+  "other": {"salt_cap": 40400, "salt_cap_mfs": 20200, "salt_magi": 505000, "salt_magi_mfs": 252500, "salt_floor": 10000, "ctc": 2200, "ctc_refundable": 1700, "kiddie_unearned": 1350},
+  "social_security": {"cola": 0.028, "wage_base": 184500, "qc": 1890, "ret_under": 24480, "ret_under_mo": 2040, "ret_year": 65160, "ret_year_mo": 5430, "max_fra": 4152, "sga": 1690, "sga_blind": 2830},
+  "medicare": {
+    "part_b": 202.9,
+    "part_b_deductible": 283,
+    "part_a_deductible": 1736,
+    "magi_year": 2024,
+    "irmaa": {
+      "single": [109000, 137000, 171000, 205000, 500000],
+      "mfj": [218000, 274000, 342000, 410000, 750000],
+      "mfs": [109000, 391000],
+      "b": [202.9, 284.1, 405.8, 527.5, 649.2, 689.9],
+      "d": [0, 14.5, 37.5, 60.4, 83.3, 91.0]
+    }
+  },
+  "ira": {
+    "limit": 7500,
+    "catchup": 1100,
+    "trad_mfj": [129000, 149000],
+    "trad_mfs": [0, 10000],
+    "trad_single": [81000, 91000],
+    "trad_spouse": [242000, 252000],
+    "roth_mfj": [242000, 252000],
+    "roth_mfs": [0, 10000],
+    "roth_single": [153000, 168000]
+  },
+  "hsa": {"self": 4400, "family": 8750, "catchup": 1000, "hdhp_min_self": 1700, "hdhp_min_family": 3400, "oop_max_self": 8500, "oop_max_family": 17000},
+  "plans": {"deferral": 24500, "catchup": 8000, "catchup_6063": 11250, "roth_catchup_wages": 150000, "dc_limit": 72000, "db_limit": 290000, "comp_limit": 360000, "hce": 160000, "key_employee": 235000, "sep_max": 72000, "sep_comp": 360000, "sep_min_comp": 800, "simple": 17000, "simple_catchup": 4000, "simple_catchup_6063": 5250, "simple_applicable": 18100, "simple_catchup_applicable": 3850},
+  "fixed": {
+    "ss_taxability": {
+      "single": [25000, 34000],
+      "mfj": [32000, 44000]
+    },
+    "fra": [["1943–1954", "66", 25.0], ["1955", "66 and 2 months", 25.83], ["1956", "66 and 4 months", 26.67], ["1957", "66 and 6 months", 27.5], ["1958", "66 and 8 months", 28.33], ["1959", "66 and 10 months", 29.17], ["1960 and later", "67", 30.0]],
+    "drc": 0.08,
+    "rmd_age": [["1951–1959", "73"], ["1960 and later", "75"]],
+    "ult": {"72": 27.4, "73": 26.5, "74": 25.5, "75": 24.6, "76": 23.7, "77": 22.9, "78": 22.0, "79": 21.1, "80": 20.2, "81": 19.4, "82": 18.5, "83": 17.7, "84": 16.8, "85": 16.0, "86": 15.2, "87": 14.4, "88": 13.7, "89": 12.9, "90": 12.2, "91": 11.5, "92": 10.8, "93": 10.1, "94": 9.5, "95": 8.9, "96": 8.4, "97": 7.8, "98": 7.3, "99": 6.8, "100": 6.4, "101": 6.0, "102": 5.6, "103": 5.2, "104": 4.9, "105": 4.6, "106": 4.3, "107": 4.1, "108": 3.9, "109": 3.7, "110": 3.5, "111": 3.4, "112": 3.3, "113": 3.1, "114": 3.0, "115": 2.9, "116": 2.8, "117": 2.7, "118": 2.5, "119": 2.3, "120": 2.0},
+    "niit": {"rate": 0.038, "single": 200000, "mfj": 250000, "mfs": 125000},
+    "addl_medicare": {"rate": 0.009, "single": 200000, "mfj": 250000, "mfs": 125000}
+  },
+  "sources": [
+    {"label": "IRS Rev. Proc. 2025-32 — brackets, capital gains, standard deduction, gift and estate, AMT, child tax credit, kiddie tax", "url": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf"},
+    {"label": "IRS Notice 2025-67 — 401(k), IRA, SEP, SIMPLE and other plan limits", "url": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf"},
+    {"label": "IRS news release — 2026 401(k) and IRA limits and phase-outs", "url": "https://www.irs.gov/newsroom/401k-limit-increases-to-24500-for-2026-ira-limit-increases-to-7500"},
+    {"label": "IRS Rev. Proc. 2025-19 — HSA and HDHP limits", "url": "https://www.irs.gov/pub/irs-drop/rp-25-19.pdf"},
+    {"label": "SSA 2026 COLA fact sheet — wage base, earnings test, benefits", "url": "https://www.ssa.gov/cola/factsheets/2026.html"},
+    {"label": "CMS 2026 Medicare Parts A and B premiums and deductibles — IRMAA", "url": "https://www.cms.gov/newsroom/fact-sheets/2026-medicare-parts-b-premiums-deductibles"},
+    {"label": "IRS Pub. 590-B, Appendix B, Table III — Uniform Lifetime Table", "url": "https://www.irs.gov/publications/p590b"},
+    {"label": "IRS RMD FAQs — required beginning age", "url": "https://www.irs.gov/retirement-plans/retirement-plan-and-ira-required-minimum-distributions-faqs"},
+    {"label": "IRS One, Big, Beautiful Bill provisions — senior deduction, SALT cap (P.L. 119-21)", "url": "https://www.irs.gov/newsroom/one-big-beautiful-bill-provisions"},
+    {"label": "SSA — full retirement age and reduction at 62", "url": "https://www.ssa.gov/benefits/retirement/planner/agereduction.html"},
+    {"label": "SSA — delayed retirement credits", "url": "https://www.ssa.gov/benefits/retirement/planner/delayret.html"},
+    {"label": "SSA — income taxes on benefits", "url": "https://www.ssa.gov/benefits/retirement/planner/taxes.html"},
+    {"label": "IRS — Net Investment Income Tax", "url": "https://www.irs.gov/individuals/net-investment-income-tax"},
+    {"label": "IRS — Additional Medicare Tax", "url": "https://www.irs.gov/businesses/small-businesses-self-employed/questions-and-answers-for-the-additional-medicare-tax"}
+  ]
+}
