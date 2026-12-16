@@ -67,6 +67,7 @@ def main():
     out.mkdir(parents=True, exist_ok=True)
     force = set(a.force.split(",")) if a.force else set()
     t_start = time.time()
+    src.DEADLINE["t"] = t_start + 13 * 60     # the job must publish well inside its 25-minute limit
     now = src.now_et()
     settings = jload(ROOT / "config" / "settings.json", {})
     prefs = jload(ROOT / "config" / "alerts.json", {})
@@ -146,13 +147,16 @@ def main():
     need_b = prev["breadth"] is None or "breadth" in force or "all" in force or \
         (after_close and last_session and bprev.get("date") != last_session.isoformat() and age_h("breadth") > 0.7) or \
         age_h("breadth") > 30
+    if need_b and src.time_left() < 300:
+        report["parts"]["breadth"] = {"ok": False, "error": "skipped: not enough run time left"}
+        need_b = False
     if need_b:
         def do_breadth():
             members, caps = breadth.universe(settings)
             if not members:
                 raise RuntimeError("Sift member list not available")
             hist = jload(prev_dir / "state" / "breadth_hist.json.gz", {}) or {}
-            got = breadth.refresh_history(members, hist)
+            got = breadth.refresh_history(members, hist, budget_s=max(60, min(420, src.time_left() - 200)))
             report["parts"].setdefault("breadth_info", {})["fetched"] = got
             keep = {m["t"] for m in members}
             hist = {k: v for k, v in hist.items() if k in keep}

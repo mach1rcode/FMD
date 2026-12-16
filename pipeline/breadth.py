@@ -27,13 +27,16 @@ def _merge(old, new):
     return {"d": d, "c": [m[x] for x in d]}
 
 
-def refresh_history(members, hist: dict, budget_s: float = 540):
+def refresh_history(members, hist: dict, budget_s: float = 420):
+    """Update daily closes for each member. Stale names first; stops at the time budget."""
+    from concurrent.futures import ThreadPoolExecutor
     t0 = time.time()
-    got = 0
     cutoff = (date.today() - timedelta(days=12)).isoformat()
-    for m in members:
-        if time.time() - t0 > budget_s:
-            break
+    order = sorted(members, key=lambda m: (hist.get(m["t"]) or {"d": [""]})["d"][-1])
+
+    def one(m):
+        if time.time() - t0 > budget_s or src.time_left() < 60:
+            return m["t"], None, None
         t = m["t"]
         old = hist.get(t)
         rng = "1mo" if old and old["d"] and old["d"][-1] >= cutoff and len(old["d"]) > 300 else "2y"
@@ -42,9 +45,13 @@ def refresh_history(members, hist: dict, budget_s: float = 540):
             rows = src.cboe_daily(t)
             if rows and rng == "1mo":
                 rows = rows[-25:]
-        if rows:
-            hist[t] = _merge(old, {"d": [r[0] for r in rows], "c": [r[1] for r in rows]})
-            got += 1
+        return t, rows, old
+    got = 0
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        for t, rows, old in ex.map(one, order):
+            if rows:
+                hist[t] = _merge(old, {"d": [r[0] for r in rows], "c": [r[1] for r in rows]})
+                got += 1
     return got
 
 

@@ -7,6 +7,7 @@ import io
 import json
 import os
 import re
+import threading
 import time
 import xml.etree.ElementTree as ET_XML
 from datetime import date, datetime, timedelta, timezone
@@ -22,33 +23,58 @@ UA = ("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 "
 STATUS: dict[str, dict] = {}
 S = requests.Session()
 S.headers.update({"User-Agent": UA, "Accept": "*/*", "Accept-Language": "en-US,en;q=0.9"})
+_lock = threading.Lock()
+BREAKER: dict[str, int] = {}        # consecutive hard failures per source
+MAX_CONSEC = {"yahoo": 10, "cboe": 8, "fred": 8}
+DEADLINE = {"t": None}               # set by build.py; no new requests after this time
 
 
-def note(src: str, ok: bool, err: str | None = None):
-    s = STATUS.setdefault(src, {"ok": 0, "fail": 0})
-    if ok:
-        s["ok"] += 1
-    else:
-        s["fail"] += 1
-        if err:
-            s["last_error"] = err[:160]
+def note(src: str, ok: bool, err: str | None = None, secs: float = 0.0):
+    with _lock:
+        s = STATUS.setdefault(src, {"ok": 0, "fail": 0, "secs": 0.0})
+        s["secs"] = round(s.get("secs", 0) + secs, 1)
+        if ok:
+            s["ok"] += 1
+        else:
+            s["fail"] += 1
+            if err:
+                s["last_error"] = err[:160]
 
 
-def get(url, src, *, params=None, headers=None, timeout=25, tries=2, pause=1.0):
-    err = None
+def time_left():
+    return (DEADLINE["t"] - time.time()) if DEADLINE["t"] else 1e9
+
+
+def get(url, src, *, params=None, headers=None, timeout=(6, 20), tries=2, pause=1.0):
+    """GET with retries. A source that fails hard many times in a row is skipped for the rest of the run."""
+    if time_left() <= 0:
+        note(src, False, "skipped: run time limit")
+        return None
+    if BREAKER.get(src, 0) >= MAX_CONSEC.get(src, 6):
+        note(src, False, "skipped: source not answering")
+        return None
+    err, hard = None, False
+    t0 = time.time()
     for i in range(tries):
         try:
             r = S.get(url, params=params, headers=headers, timeout=timeout)
             if r.status_code == 200 and r.content:
-                note(src, True)
+                with _lock:
+                    BREAKER[src] = 0
+                note(src, True, secs=time.time() - t0)
                 return r
             err = f"HTTP {r.status_code}"
+            hard = r.status_code in (401, 403, 429) or r.status_code >= 500
             if r.status_code in (400, 401, 403, 404, 410):
                 break
         except requests.RequestException as e:
-            err = type(e).__name__
-        time.sleep(pause * (i + 1))
-    note(src, False, f"{err} {url[:90]}")
+            err, hard = type(e).__name__, True
+        if i < tries - 1:
+            time.sleep(pause * (i + 1))
+    if hard:
+        with _lock:
+            BREAKER[src] = BREAKER.get(src, 0) + 1
+    note(src, False, f"{err} {url[:90]}", secs=time.time() - t0)
     return None
 
 
@@ -67,28 +93,28 @@ _yh = {"strikes": 0, "last": 0.0}
 YAHOO_MAX_STRIKES = 8
 
 
+def _yh_wait(gap=0.25):
+    with _lock:
+        now = time.time()
+        nxt = max(now, _yh["last"] + gap)
+        _yh["last"] = nxt
+    if nxt > now:
+        time.sleep(nxt - now)
+
+
 def yahoo_chart(sym: str, range_: str = "2y", interval: str = "1d", prepost: bool = False):
     """Raw Yahoo chart result (dict) or None."""
-    if _yh["strikes"] >= YAHOO_MAX_STRIKES:
-        note("yahoo", False, "skipped after repeated refusals")
-        return None
-    wait = 0.35 - (time.time() - _yh["last"])
-    if wait > 0:
-        time.sleep(wait)
     params = {"range": range_, "interval": interval, "includePrePost": "true" if prepost else "false"}
     for host in ("query1", "query2"):
-        _yh["last"] = time.time()
+        _yh_wait()
         r = get(f"https://{host}.finance.yahoo.com/v8/finance/chart/{quote(sym)}", "yahoo",
-                params=params, tries=1)
+                params=params, tries=1, timeout=(5, 12))
         if r is None:
             continue
         try:
-            res = r.json()["chart"]["result"][0]
-            _yh["strikes"] = 0
-            return res
+            return r.json()["chart"]["result"][0]
         except (ValueError, KeyError, IndexError, TypeError):
             note("yahoo", False, f"bad json {sym}")
-    _yh["strikes"] += 1
     return None
 
 
@@ -161,7 +187,7 @@ def cboe_quote(sym: str):
 
 
 def cboe_daily(sym: str):
-    r = get(f"{CBOE}/charts/historical/{sym}.json", "cboe", tries=2, timeout=40)
+    r = get(f"{CBOE}/charts/historical/{sym}.json", "cboe", tries=2, timeout=(6, 25))
     if not r:
         return None
     try:
@@ -179,7 +205,7 @@ def cboe_daily(sym: str):
 
 
 def cboe_options(sym: str = "_SPX"):
-    r = get(f"{CBOE}/options/{sym}.json", "cboe_options", tries=2, timeout=90)
+    r = get(f"{CBOE}/options/{sym}.json", "cboe_options", tries=2, timeout=(8, 90))
     if not r:
         return None
     try:

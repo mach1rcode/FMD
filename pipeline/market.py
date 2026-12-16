@@ -315,12 +315,18 @@ def build(prev: dict | None, need_history: bool, now_et: datetime, do_gex: bool)
     prev_hist = (prev.get("_hist") or {})
     hist = dict(prev_hist)
     items = {}
+    from concurrent.futures import ThreadPoolExecutor
+
+    def fetch(key):
+        h = fetch_history(key) if (need_history or key not in hist) else None
+        return key, h, fetch_quote(key)
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        got = list(ex.map(fetch, list(UNIVERSE)))
+    fetched = {k: (h, q) for k, h, q in got}
     for key in UNIVERSE:
-        if need_history or key not in hist:
-            h = fetch_history(key)
-            if h:
-                hist[key] = h
-        q = fetch_quote(key)
+        h, q = fetched[key]
+        if h:
+            hist[key] = h
         if not q and key in (prev.get("items") or {}):
             q = dict(prev["items"][key].get("q") or {})
             if q:
@@ -379,7 +385,13 @@ def build(prev: dict | None, need_history: bool, now_et: datetime, do_gex: bool)
     gex = dict(prev.get("gex") or {})
     if do_gex:
         for sym, label in (("_SPX", "SPX"), ("QQQ", "QQQ")):
-            g = compute_gex(src.cboe_options(sym), label)
+            if src.time_left() < 120:
+                break
+            try:
+                g = compute_gex(src.cboe_options(sym), label)
+            except Exception as e:  # a bad chain must not stop the build
+                src.note("gex", False, f"{label}: {type(e).__name__} {e}")
+                g = None
             if g:
                 gex[label] = g
     out["gex"] = gex
