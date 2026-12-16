@@ -956,7 +956,7 @@ function render(keepScroll){
   if(route==='brief' && briefShowFull) fillBriefFrame();
   if(keepScroll) window.scrollTo(0,y);
   const tab=$('.tab.on'); if(tab && !keepScroll) tab.scrollIntoView({inline:'nearest',block:'nearest'});
-  $('#foot').innerHTML=`FMD · Lott &amp; Partners · For internal research purposes only. Not a recommendation.<br>Data: Yahoo Finance, Cboe, FRED, U.S. Treasury, Federal Reserve, BLS, BEA, Census, TreasuryDirect, Nasdaq, Hacker News.`;
+  $('#foot').innerHTML=`FMD · For internal research purposes only. Not a recommendation.<br>Data: Yahoo Finance, Cboe, FRED, U.S. Treasury, Federal Reserve, BLS, BEA, Census, TreasuryDirect, Nasdaq, Hacker News.`;
 }
 document.addEventListener('click', ev=>{
   const t=ev.target.closest('button,[data-m],[data-hn]'); if(!t) return;

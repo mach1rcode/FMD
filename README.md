@@ -116,4 +116,4 @@ Preview with sample data: `python tests/fake_build.py --out sample`, then serve 
 
 ---
 
-Lott & Partners. For internal research purposes only. Not a recommendation.
+For internal research purposes only. Not a recommendation.
