@@ -66,25 +66,35 @@ def fake_chart(sym, range_="2y", interval="1d", prepost=False):
 
 
 def fake_options(sym):
-    spot = 6893.46 * 1.006 if sym == "_SPX" else 627.4
-    step = 25 if sym == "_SPX" else 5
+    eq = sym not in ("_SPX", "QQQ")
+    spot = 6893.46 * 1.006 if sym == "_SPX" else 627.4 if sym == "QQQ" else ANCHOR.get(sym, 50 + (hash(sym) % 400))
+    step = 25 if sym == "_SPX" else 5 if spot > 150 else 1 if spot > 40 else 0.5
     today = date(2026, 12, 16)
     exps = [today, today + timedelta(days=2), today + timedelta(days=9), date(2027, 1, 15), date(2027, 2, 19)]
+    if eq:
+        exps = [date(2026, 12, 18), date(2026, 12, 24), date(2026, 12, 31), date(2027, 1, 8), date(2027, 1, 15)]
     opts = []
     r = random.Random(3)
     for e in exps:
         T = max((e - today).days, 0.3) / 365
-        for k in range(int(spot * 0.85 // step) * step, int(spot * 1.15), step):
+        ks = [round(spot * 0.85 // step * step + i * step, 2) for i in range(int(spot * 0.3 / step) + 1)]
+        for k in ks:
             for cp in "CP":
-                iv = 0.24 + 0.6 * max(0, (spot - k) / spot) - 0.1 * max(0, (k - spot) / spot)
+                iv = (0.55 if eq else 0.24) + 0.6 * max(0, (spot - k) / spot) - 0.1 * max(0, (k - spot) / spot)
                 d1 = (math.log(spot / k) + 0.5 * iv * iv * T) / (iv * math.sqrt(T))
                 g = math.exp(-0.5 * d1 * d1) / math.sqrt(2 * math.pi) / (spot * iv * math.sqrt(T))
                 oi = int(abs(r.gauss(0, 1)) * 3000 * math.exp(-abs(k / spot - (0.97 if cp == "P" else 1.03)) * 20))
                 if k % 100 == 0:
                     oi *= 3
-                root = ("SPX" if (e.day >= 15 and e.day <= 21 and e.weekday() == 4) else "SPXW") if sym == "_SPX" else "QQQ"
-                opts.append({"option": f"{root}{e.strftime('%y%m%d')}{cp}{int(k * 1000):08d}", "iv": iv, "gamma": g,
-                             "open_interest": oi, "volume": int(oi * r.random() * (3 if e == today else 0.5))})
+                root = ("SPX" if (e.day >= 15 and e.day <= 21 and e.weekday() == 4) else "SPXW") if sym == "_SPX" else sym
+                from math import erf
+                nd = lambda x: 0.5 * (1 + erf(x / math.sqrt(2)))
+                d2 = d1 - iv * math.sqrt(T)
+                px = spot * nd(d1) - k * nd(d2) if cp == "C" else k * nd(-d2) - spot * nd(-d1)
+                px = max(px, 0.01)
+                opts.append({"option": f"{root}{e.strftime('%y%m%d')}{cp}{int(round(k * 1000)):08d}", "iv": iv, "gamma": g,
+                             "open_interest": oi, "volume": int(oi * r.random() * (3 if e == today else 0.5)),
+                             "bid": round(px * 0.97, 2), "ask": round(px * 1.03, 2), "last_trade_price": round(px, 2)})
     return {"timestamp": "2026-12-16 11:15:00", "data": {"current_price": spot, "options": opts}}
 
 
@@ -209,6 +219,8 @@ def patch(fixed_now):
     src.pdg_quote = lambda sym: None
     src.nasdaq_hist = lambda *a, **k: None
     src.coinbase_daily = lambda p: None
+    import options
+    options.past_report_dates = lambda sym: [date(2025, 12, 17), date(2026, 3, 18), date(2026, 6, 24), date(2026, 9, 23)]
 
 
 if __name__ == "__main__":

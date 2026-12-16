@@ -804,9 +804,10 @@ function ideaCard(day, i, compact){
   const tr=ideaTrack(day,i); const side=(i.side||'').toLowerCase();
   return `<div class="card"><h2><span class="chip acc mono">#${esc(i.rank??'')}</span><b class="mono" style="color:var(--ink);font-size:15px">${esc(i.ticker)}</b> ${esc(i.structure||'')} <span class="chip ${side==='put'||side==='bear'?'neg':side==='call'||side==='bull'?'pos':''}">${esc(i.side||'')}</span><span class="r">${ok(i.score)?'score '+nf(i.score,0):''}</span></h2>
    ${i.event?`<div class="small" style="margin-bottom:6px"><b>${esc(i.event)}</b>${i.event_date?` · ${dLabel(i.event_date)}`:''}</div>`:''}
-   <div class="kv">${(i.legs||[]).map(l=>`<div>${esc(legTxt(l))}</div><div class="tiny mut">${esc(l.note||'')}</div>`).join('')}
-   ${i.entry?`<div>Entry</div><div>${esc(i.entry)}</div>`:''}
-   ${ok(i.implied_move)?`<div>Implied vs past move</div><div>±${nf(i.implied_move*100,1)}% vs ${ok(i.hist_move)?'±'+nf(i.hist_move*100,1)+'%':'–'}</div>`:''}
+   <div style="margin:6px 0 8px">${(i.legs||[]).map(l=>`<div class="mono small" style="padding:3px 0"><span class="chip ${l.action==='sell'?'neg':'pos'}" style="margin-right:6px">${l.action==='sell'?'Sell':'Buy'}</span>${esc(l.qty||1)} × ${esc(dLabel(l.expiry,false))} ${nf(+l.strike, Number.isInteger(+l.strike)?0:1)} ${l.type==='C'?'call':'put'}</div>`).join('')}</div>
+   ${i.entry?`<div class="small"><b>Entry:</b> <span style="color:var(--ink2)">${esc(i.entry)}</span></div>`:''}
+   <div class="kv" style="margin-top:8px">
+   ${ok(i.implied_move)?`<div>Implied vs past move</div><div>±${nf(i.implied_move*100,1)}% / ${ok(i.hist_move)?'±'+nf(i.hist_move*100,1)+'%':'–'}</div>`:''}
    ${tr&&ok(tr.ret)?`<div>Tracker (Cboe mid)</div><div class="${cls(tr.ret)}">${pct(tr.ret,0)} <span class="tiny mut">${nf(tr.entry)} → ${nf(tr.value)}</span></div>`:''}</div>
    ${i.ev?`<div class="note" style="font-size:12.5px;color:var(--ink2)"><b>EV check:</b> ${esc(i.ev)}</div>`:''}
    ${i.thesis&&!compact?`<div class="small" style="margin-top:8px;color:var(--ink2)">${esc(i.thesis)}</div>`:''}
@@ -843,7 +844,7 @@ function scanCard(){
    <td class="mono">${sgn(c.need_200*100,1)}%<div class="tiny ${c.hit_200>=.5?'pos':'mut'}">hit ${hit(c.hit_200)}</div></td><td class="mono">${c.spread?`${nf(c.spread.max_ret*100,0)}%<div class="tiny ${c.spread.hit>=.5?'pos':'mut'}">hit ${hit(c.spread.hit)}</div>`:'–'}</td>
    <td class="mono">${sgn(-p.need_200*100,1)}%<div class="tiny ${p.hit_200>=.5?'pos':'mut'}">hit ${hit(p.hit_200)}</div></td><td class="mono">${p.spread?`${nf(p.spread.max_ret*100,0)}%<div class="tiny ${p.spread.hit>=.5?'pos':'mut'}">hit ${hit(p.spread.hit)}</div>`:'–'}</td>
    <td class="mono"><span class="pos">${nf(r.score_call,0)}</span> / <span class="neg">${nf(r.score_put,0)}</span></td><td class="mono">${ok(r.flow?.pc_vol)?nf(r.flow.pc_vol,2):'–'}</td></tr>`; };
-  return `<div class="card" style="margin-top:12px"><h2>Earnings options scan (model)<span class="r">${esc((s.asof||'').replace('T',' '))}</span></h2>
+  return `<div class="card" style="margin-top:12px"><h2>Earnings options scan (model)<span class="r">${s.asof?'as of '+dLabel(s.asof.slice(0,10))+' '+t12(s.asof.slice(11,16)):''}</span></h2>
    <div class="filters"><span class="seg" data-seg="scan">${[['best','Best score'],['call','Calls'],['put','Puts'],['cheap','Cheapest vol'],['date','Soonest']].map(([k,l])=>`<button data-s="${k}" class="${k===scanSort?'on':''}">${l}</button>`).join('')}</span></div>
    <div class="tscroll"><table class="t"><tr><th class="l">Ticker</th><th>Implied</th><th>Past avg</th><th>Ratio</th><th>Call +200%</th><th>Call spread</th><th>Put +200%</th><th>Put spread</th><th>Score C/P</th><th>P/C vol</th></tr>${rows.map(tr).join('')||'<tr><td colspan="10" class="l mut">No companies with earnings in the window.</td></tr>'}</table></div>
    <div class="note">Implied = ATM straddle ÷ price at the first expiry after the report. Past avg = average 2-day move on past reports. Ratio below 0.85 = options cheap vs history. "+200%" = move a long ATM option needs at expiry for +200%, and how often past reports did it. Spread = buy ATM, sell one implied move away: max return and hit rate. Faded rows have wide markets. ${esc(s.note||'')}</div></div>`;
