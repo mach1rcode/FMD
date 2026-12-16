@@ -37,7 +37,12 @@ def relay_check():
     try:
         r = S.get(RELAY["url"].rstrip("/") + "/health", timeout=(5, 10))
         RELAY["ok"] = r.status_code == 200 and '"ok":true' in r.text.replace(" ", "")
-        return {"configured": True, "ok": RELAY["ok"], "code": r.status_code}
+        out = {"configured": True, "ok": RELAY["ok"], "code": r.status_code}
+        try:
+            out["timer"] = bool(r.json().get("timer"))
+        except ValueError:
+            pass
+        return out
     except requests.RequestException as e:
         RELAY["ok"] = False
         return {"configured": True, "ok": False, "error": type(e).__name__}
