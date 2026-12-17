@@ -4,7 +4,8 @@ from __future__ import annotations
 import sources as src
 
 YAHOO_FEEDS = [
-    "https://finance.yahoo.com/news/rssindex",
+    # finance.yahoo.com/news/rssindex was retired (HTTP 404, Dec 2026); a second headline feed for the mega caps replaces it.
+    "https://feeds.finance.yahoo.com/rss/2.0/headline?s=NVDA,AAPL,MSFT,AMZN,GOOGL,META,AVGO,TSLA&region=US&lang=en-US",
     "https://feeds.finance.yahoo.com/rss/2.0/headline?s=%5EGSPC,%5EIXIC,%5EDJI,%5EVIX,SPY,QQQ&region=US&lang=en-US",
 ]
 
