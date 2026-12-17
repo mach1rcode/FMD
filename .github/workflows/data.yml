@@ -35,8 +35,8 @@ jobs:
 
       - run: pip install -r pipeline/requirements.txt
 
-      - name: Check the alert and calendar logic
-        run: python tests/test_alerts.py && python tests/test_calendar.py
+      - name: Check the alert, calendar and option logic
+        run: python tests/test_alerts.py && python tests/test_calendar.py && python tests/test_options.py
 
       - name: Get the last data
         run: |
