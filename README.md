@@ -94,7 +94,7 @@ Settings › Data status in the app shows which sources worked in the last run. 
 ## Private Substack (News › Citrini)
 
 - Paid posts, comments and Chat come from the `fmd-relay` Cloudflare worker straight to the app. They never go to GitHub: this repository is public.
-- The worker needs three secrets: `APP_KEY` (made in FMD › Settings › Substack › Make a key), `SUBSTACK_FEED` (your private RSS link, it contains `/feed/private/`), `SUBSTACK_SID` (your `substack.sid` cookie from substack.com, for comments and Chat).
+- The worker needs two secrets: `APP_KEY` (made in FMD › Settings › Substack › Make a key) and `SUBSTACK_SID` (your `substack.sid` login cookie from substack.com; it gives the full paid posts, comments and Chat). Optional: `SUBSTACK_SID_SITE` (the same cookie from www.citriniresearch.com, if the substack.com cookie does not work there) and `SUBSTACK_FEED` (a private RSS link; Substack gives one only with podcasts).
 - Each device keeps the key in its own storage (Settings › Substack). Settings › Substack › Test shows which part works.
 - The worker caches answers in memory: posts 10 minutes, comments 5, Chat 3. The News tab shows a "new" badge for new posts and Chat threads.
 - Comments and Chat use Substack's unofficial web API. If Substack changes it, or the cookie expires (it lasts months), those parts stop. Then get a new cookie, or ask Claude to update the worker.
