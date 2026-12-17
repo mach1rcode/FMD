@@ -601,11 +601,22 @@ def scan(cal, today, bhist, store, cf=None, max_names=45, days=16):
 
 
 # ------------------------------------------------------------------ paper record of every structure tested (page 06)
+def in_session(asof: str) -> bool:
+    """True if a scan time (ISO, Eastern) is inside regular trading hours. Quotes after the close are often wide."""
+    try:
+        hm = int(asof[11:13]) * 60 + int(asof[14:16])
+    except (ValueError, IndexError):
+        return True
+    return 9 * 60 + 30 <= hm <= 16 * 60
+
+
 def paper_add(scan_out, paper):
-    """Write each tested structure to the paper record. Later scans before the event replace the entry."""
+    """Write each tested structure to the paper record. Later scans before the event replace the entry,
+    but a scan after the close does not replace one made in trading hours (its quotes are wider)."""
     if not scan_out:
         return paper
     day = (scan_out.get("asof") or "")[:10]
+    live = in_session(scan_out.get("asof") or "")
     for r in scan_out.get("rows") or []:
         vol = r.get("vol") or {}
         if not vol.get("base"):
@@ -616,7 +627,7 @@ def paper_add(scan_out, paper):
                     continue
                 pid = f"{r['session']}:{r['symbol']}:{cp}:{typ}"
                 old = paper.get(pid)
-                if old and old.get("status") != "open":
+                if old and (old.get("status") != "open" or (old.get("live") and not live)):
                     continue
                 legs = [["buy", cp, sd["k"]]] + ([["sell", cp, st["k2"]]] if typ == "spread" else [])
                 paper[pid] = {"id": pid, "sym": r["symbol"], "event": r["date"], "when": r.get("when"),
@@ -626,7 +637,7 @@ def paper_add(scan_out, paper):
                               "p_200": st.get("p_200"), "p_mkt": st.get("p_mkt"), "p_hist": st.get("p_hist"),
                               "n": st.get("n"), "ev": st.get("ev"), "size": st.get("size"), "score": score,
                               "passes": bool(st.get("passes")), "rules": scan_out.get("rules", RULES),
-                              "scanned": day, "status": "open"}
+                              "scanned": day, "live": live, "status": "open"}
     return paper
 
 

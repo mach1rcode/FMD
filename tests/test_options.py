@@ -149,6 +149,13 @@ def test_paper(row):
     paper = op.paper_add(scan_out, {})
     check("paper record: 4 structures", len(paper) == 4, f"{len(paper)}")
     sess = row["session"]
+    cost0 = paper[f"{sess}:TST:C:single"]["cost"]
+    late = dict(row, call=dict(row["call"], fill=cost0 * 2))
+    op.paper_add({"asof": "2026-12-16T16:40-05:00", "rules": op.RULES, "rows": [late]}, paper)
+    check("after-close scan replaces an after-close entry", paper[f"{sess}:TST:C:single"]["cost"] == cost0 * 2)
+    op.paper_add({"asof": "2026-12-16T10:05-05:00", "rules": op.RULES, "rows": [row]}, paper)
+    op.paper_add({"asof": "2026-12-16T16:40-05:00", "rules": op.RULES, "rows": [late]}, paper)
+    check("after-close scan keeps the in-session entry", paper[f"{sess}:TST:C:single"]["cost"] == cost0)
     hist = {"TST": {"d": [sess], "c": [row["spot"] * 1.2]}}
     op.paper_settle(paper, date.fromisoformat(sess) + timedelta(days=1), hist)
     call = paper[f"{sess}:TST:C:single"]
