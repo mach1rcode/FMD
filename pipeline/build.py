@@ -233,16 +233,29 @@ def main():
         (trading and mark_am <= now.timestamp() <= mark_am + 2.5 * 3600 and last_scan < mark_am) or \
         (prev_scan and not prev_scan.get("rows") and prev_scan.get("candidates") and due("options_scan", 1))
     scan = prev_scan
+    ocf = options.conf(settings)
+    paper = jload(prev_dir / "state" / "options_paper.json", {}) or {}
+    bh_cache = {}
+
+    def breadth_hist():
+        if "v" not in bh_cache:
+            bh_cache["v"] = jload(out / "state" / "breadth_hist.json.gz", {}) or \
+                jload(prev_dir / "state" / "breadth_hist.json.gz", {}) or {}
+        return bh_cache["v"]
     if need_scan and new.get("calendar") and src.time_left() > 240:
-        def do_scan():
-            bh = jload(out / "state" / "breadth_hist.json.gz", {}) or jload(prev_dir / "state" / "breadth_hist.json.gz", {}) or {}
-            return options.scan(new["calendar"], now.date(), bh, store)
-        sc = run("options_scan", do_scan)
+        sc = run("options_scan", lambda: options.scan(new["calendar"], now.date(), breadth_hist(), store, ocf))
         if sc:
             scan = sc
+            run("options_paper_add", lambda: options.paper_add(sc, paper))
+    if (need_scan or "options" in force) and src.time_left() > 120:
+        run("options_paper", lambda: options.paper_settle(paper, now.date(), breadth_hist()))
     if scan:
+        rec = run("options_record", lambda: options.record_stats(paper))
+        if rec is not None:
+            scan["record"] = rec
         jsave(out / "options_scan.json", clean(scan))
     jsave(out / "state" / "options_store.json", store)
+    jsave(out / "state" / "options_paper.json", clean(paper))
     oidx = run("options_files", lambda: options.build_files(out)) or ([], None)
     ideas = jload(prev_dir / "options" / "ideas.json", {}) or {}
     ideas = {x["id"]: x for x in ideas.get("ideas", [])} if isinstance(ideas, dict) and "ideas" in ideas else {}

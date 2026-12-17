@@ -13,7 +13,7 @@ Open: https://mach1rcode.github.io/FMD/
 | Rates & Macro | Treasury yield curve (now, 1 week, 1 month, 1 year ago), 2s10s and 3m10y, 2-yr and 10-yr, the Fed (target range, effective rate, 2-yr vs target, SEP median), and FRED series for inflation, labor, growth, credit and liquidity |
 | Calendar | Economic releases, FOMC, earnings, option and VIX expiries, Treasury auctions, holidays. Filter by type, importance or ticker. A bell marks items that send an alert |
 | Brief | Each morning brief: regime, score, top 3, live triggers, scenarios, snapshot levels with live prices, scorecard, changes, and the full email |
-| Options | The daily option search (earnings trades, index spreads, LEAPS, long shots, rejects), the model earnings scan (implied vs past moves, EV check for +200%, call and put spreads, flow), and the idea tracker that prices each flagged contract every day |
+| Options | The daily option search (earnings trades, index spreads, LEAPS, long shots, rejects), the model earnings scan (event-only implied move vs past moves; odds, EV and size for calls, puts and spreads at fill prices; flow), the scan record (every structure tested, graded against the market's odds), and the idea tracker that prices each flagged contract every day at the mid and at fill prices |
 | News | Yahoo Finance, Hacker News, and Citrini (private Substack: research with full paid text, post comments, subscriber Chat) |
 | Tax guide | Federal tax reference for the year: brackets for each filing status, capital gains, standard and senior deduction, gift and estate, Social Security, Medicare and IRMAA, IRA, HSA, workplace plans, SEP and SIMPLE, AMT, SALT, the Uniform Lifetime Table, with the prior year beside each item. It has a quick tax estimate, an RMD calculator, a print view and links to every source |
 | Sift | The Sift screener, inside the dashboard |
@@ -66,6 +66,7 @@ The Calendar tab also has a calendar feed (`calendar.ics`) for the iPhone Calend
 | News | Yahoo Finance RSS, Hacker News (Algolia API) | Every run |
 | Brief | `briefs/YYYY-MM-DD.html` and `.json`, written by the 7:04am "Daily Market Structure Brief" task | When a brief arrives |
 | Option scan | Cboe delayed option chains for companies that report in the next 16 days; Nasdaq past report dates; daily closes | After the close, and mid-morning |
+| Scan record | Every structure the scan tests (`state/options_paper.json`), settled at the close of the first session after the report | With the scan |
 | Option search | `options/YYYY-MM-DD.json`, written by the 8:17am "Daily Option Search" task | When a file arrives |
 | Idea tracker | Cboe delayed option chains for each open idea | Hourly in the session, and after the close |
 
@@ -89,7 +90,22 @@ Settings › Data status in the app shows which sources worked in the last run. 
 - `FRED_API_KEY` (repository secret): a free FRED API key (fred.stlouisfed.org › My Account › API Keys). The job then reads FRED through the official API, which answers GitHub's servers.
 - `RELAY_KEY` (repository secret): the same value as the `KEY` secret on the relay worker, if you lock the relay.
 - `FINNHUB_API_KEY` (repository secret): a free Finnhub key, if the Nasdaq earnings calendar stops working.
-- `config/settings.json`: earnings list size, key earnings tickers, the price proxy, contact email.
+- `config/settings.json`: earnings list size, key earnings tickers, the price proxy, contact email, and the option scan settings (`options`: market weight, commission per contract, Kelly fraction, wide-market limit).
+
+## Option scan rules (v3)
+
+The scan follows the "How to find an edge in the options market" primer:
+
+1. **Market odds (page 01).** The strike chain gives the market's own distribution for the price at expiry: P(S > K) = −ΔC/ΔK between strikes.
+2. **Base rate (pages 02, 06).** The stock's past reports (usually 4 to 8) are blended with the market's odds: p = (n × p_past + k × p_market) / (n + k), with k = 5. With few reports, the market decides most of the answer.
+3. **EV over all outcomes (page 03).** The average return over every past move and every market outcome, not one +200% line. Past moves are valued at the close after the report, with IV back at its base level.
+4. **Greeks (page 04).** The event-only implied move takes the normal-day variance out of the straddle (base vol from the next expiry, or 30-day realized vol). "Flat" = the return if the stock does not move. The tracker shows Δ, Θ and vega per contract.
+5. **Calibration (page 05).** Each tested structure stores its odds. The scan record shows the Brier score of the model, the market and past reports only, and predicted vs actual by bucket.
+6. **Count every test (page 06).** All structures go to the paper record, with the rule version, not only the ones that pass. Stats count events, because structures on one event move together.
+7. **Costs (page 07).** Buy at the ask, sell at the bid, pay half the spread to exit, and pay commissions each way.
+8. **Size (page 08).** Size = half of full Kelly (setting), from the same blended outcomes, as a share of the speculative sleeve.
+
+The daily option search task can copy `p_200`, `p_mkt` and `size` from `options_scan.json` into each idea. The idea card and tracker then show them.
 
 ## Private Substack (News › Citrini)
 
@@ -128,7 +144,7 @@ Settings › Data status in the app shows which sources worked in the last run. 
 | `config/` | Alert rules, settings, official release dates |
 | `briefs/` | Morning briefs |
 | `tax/` | Tax guide data, one file per tax year |
-| `tests/` | Checks for alerts, calendar rules and the brief parser; `fake_build.py` makes sample data for previews |
+| `tests/` | Checks for alerts, calendar rules, the brief parser and the option scan math; `fake_build.py` makes sample data for previews |
 
 Preview with sample data: `python tests/fake_build.py --out sample`, then serve the folder and open `index.html?data=sample/`.
 

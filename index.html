@@ -885,7 +885,9 @@ function ideaCard(day, i, compact){
    ${i.entry?`<div class="small"><b>Entry:</b> <span style="color:var(--ink2)">${esc(i.entry)}</span></div>`:''}
    <div class="kv" style="margin-top:8px">
    ${ok(i.implied_move)?`<div>Implied vs past move</div><div>±${nf(i.implied_move*100,1)}% / ${ok(i.hist_move)?'±'+nf(i.hist_move*100,1)+'%':'–'}</div>`:''}
-   ${tr&&ok(tr.ret)?`<div>Tracker (Cboe mid)</div><div class="${cls(tr.ret)}">${pct(tr.ret,0)} <span class="tiny mut">${nf(tr.entry)} → ${nf(tr.value)}</span></div>`:''}</div>
+   ${ok(i.p_200)?`<div>Odds of +200% (model / market)</div><div>${Math.round(i.p_200*100)}% / ${ok(i.p_mkt)?Math.round(i.p_mkt*100)+'%':'–'}${ok(i.size)?` <span class="tiny mut">size ${Math.round(i.size*100)}% of sleeve</span>`:''}</div>`:''}
+   ${tr&&ok(tr.ret)?`<div>Tracker (Cboe mid)</div><div class="${cls(tr.ret)}">${pct(tr.ret,0)} <span class="tiny mut">${nf(tr.entry)} → ${nf(tr.value)}</span></div>`:''}
+   ${tr&&ok(tr.ret_fill)?`<div>Tracker (fill prices)</div><div class="${cls(tr.ret_fill)}">${pct(tr.ret_fill,0)} <span class="tiny mut">${nf(tr.entry_fill)} → ${nf(tr.value_fill)}</span></div>`:''}</div>
    ${i.ev?`<div class="note" style="font-size:12.5px;color:var(--ink2)"><b>EV check:</b> ${esc(i.ev)}</div>`:''}
    ${i.thesis&&!compact?`<div class="small" style="margin-top:8px;color:var(--ink2)">${esc(i.thesis)}</div>`:''}
    ${i.exit_rules?`<div class="small" style="margin-top:6px"><b>Exit:</b> <span style="color:var(--ink2)">${esc(i.exit_rules)}</span></div>`:''}
@@ -913,26 +915,47 @@ VIEWS.options = (sub) => {
 function scanCard(){
   const s=D.oscan; if(!s?.rows) return `<div class="card" style="margin-top:12px"><h2>Earnings options scan (model)</h2><div class="empty">The scan runs after the close and mid-morning on trading days.</div></div>`;
   let rows=s.rows.slice();
-  const key={best:r=>Math.max(r.score_call,r.score_put), call:r=>r.score_call, put:r=>r.score_put, cheap:r=>-(r.ratio??9), date:r=>-isoMs(r.date)}[scanSort];
+  const bestOf=sd=>{ if(!sd) return null; const c=[sd,sd.spread].filter(x=>x&&ok(x.ev)); return c.length?c.reduce((a,b)=>b.ev>a.ev?b:a):null; };
+  const evOf=r=>Math.max(bestOf(r.call)?.ev??-9, bestOf(r.put)?.ev??-9);
+  const key={best:r=>Math.max(r.score_call,r.score_put), ev:evOf, call:r=>r.score_call, put:r=>r.score_put, cheap:r=>-(r.ratio??9), date:r=>-isoMs(r.date)}[scanSort]||(r=>Math.max(r.score_call,r.score_put));
   rows.sort((a,b)=>key(b)-key(a));
-  const hit=(v)=>ok(v)?`${Math.round(v*100)}%`:'–';
-  const tr=r=>{ const c=r.call, p=r.put; return `<tr${r.wide?' style="opacity:.6"':''}><td><b class="mono">${esc(r.symbol)}</b><div class="tiny mut">${dLabel(r.date,false)} ${r.when==='bmo'?'pre':r.when==='amc'?'post':''} · exp ${dLabel(r.exp,false)}</div></td>
-   <td class="mono">±${nf(r.implied_move*100,1)}%</td><td class="mono">${ok(r.hist_avg)?'±'+nf(r.hist_avg*100,1)+'%':'–'}<div class="tiny mut">${(r.hist||[]).length} qtrs</div></td><td class="mono ${r.ratio<0.85?'pos':r.ratio>1.15?'neg':''}">${ok(r.ratio)?nf(r.ratio,2):'–'}</td>
-   <td class="mono">${sgn(c.need_200*100,1)}%<div class="tiny ${c.hit_200>=.5?'pos':'mut'}">hit ${hit(c.hit_200)}</div></td><td class="mono">${c.spread?`${nf(c.spread.max_ret*100,0)}%<div class="tiny ${c.spread.hit>=.5?'pos':'mut'}">hit ${hit(c.spread.hit)}</div>`:'–'}</td>
-   <td class="mono">${sgn(-p.need_200*100,1)}%<div class="tiny ${p.hit_200>=.5?'pos':'mut'}">hit ${hit(p.hit_200)}</div></td><td class="mono">${p.spread?`${nf(p.spread.max_ret*100,0)}%<div class="tiny ${p.spread.hit>=.5?'pos':'mut'}">hit ${hit(p.spread.hit)}</div>`:'–'}</td>
+  const pc=v=>ok(v)?`${Math.round(v*100)}%`:'–';
+  const sideCell=(sd,cp)=>{ const b=bestOf(sd); if(!b) return '<td class="mono mut">–</td>';
+    const sp=b===sd.spread, k=v=>nf(+v, Number.isInteger(+v)?0:1);
+    const lab=sp?`${k(sd.k)}/${k(sd.spread.k2)} spread`:`${k(sd.k)} ${cp}`;
+    return `<td class="mono"><span class="${b.passes?'pos':'neg'}">EV ${pct(b.ev,0)}</span> <span class="tiny mut">${lab}</span>
+     <div class="tiny">+200%: ${pc(b.p_200)} <span class="mut">mkt ${pc(b.p_mkt)} · past ${b.n?`${b.hits}/${b.n}`:'none'}</span></div>
+     <div class="tiny mut">size ${b.size>0?pc(b.size):'0'} · flat ${pct(b.flat,0)} · cost ${pc(b.cost_pct)}</div></td>`; };
+  const tr=r=>{ const v=r.vol||{}; const im=ok(r.implied_event)?r.implied_event:r.implied_move; return `<tr${r.wide?' style="opacity:.6"':''}><td><b class="mono">${esc(r.symbol)}</b><div class="tiny mut">${dLabel(r.date,false)} ${r.when==='bmo'?'pre':r.when==='amc'?'post':''} · exp ${dLabel(r.exp,false)}</div></td>
+   <td class="mono">±${nf(im*100,1)}% <span class="tiny mut">vs ${ok(r.hist_avg)?'±'+nf(r.hist_avg*100,1)+'%':'–'}</span><div class="tiny ${r.ratio<0.85?'pos':r.ratio>1.15?'neg':'mut'}">ratio ${ok(r.ratio)?nf(r.ratio,2):'–'} · ${(r.hist||[]).length} qtrs</div>${ok(r.implied_event)&&r.implied_event<r.implied_move-0.002?`<div class="tiny mut">straddle ±${nf(r.implied_move*100,1)}%</div>`:''}</td>
+   ${sideCell(r.call,'call')}${sideCell(r.put,'put')}
    <td class="mono"><span class="pos">${nf(r.score_call,0)}</span> / <span class="neg">${nf(r.score_put,0)}</span></td><td class="mono">${ok(r.flow?.pc_vol)?nf(r.flow.pc_vol,2):'–'}</td></tr>`; };
   return `<div class="card" style="margin-top:12px"><h2>Earnings options scan (model)<span class="r">${s.asof?'as of '+dLabel(s.asof.slice(0,10))+' '+t12(s.asof.slice(11,16)):''}</span></h2>
-   <div class="filters"><span class="seg" data-seg="scan">${[['best','Best score'],['call','Calls'],['put','Puts'],['cheap','Cheapest vol'],['date','Soonest']].map(([k,l])=>`<button data-s="${k}" class="${k===scanSort?'on':''}">${l}</button>`).join('')}</span></div>
-   <div class="tscroll"><table class="t"><tr><th class="l">Ticker</th><th>Implied</th><th>Past avg</th><th>Ratio</th><th>Call +200%</th><th>Call spread</th><th>Put +200%</th><th>Put spread</th><th>Score C/P</th><th>P/C vol</th></tr>${rows.map(tr).join('')||'<tr><td colspan="10" class="l mut">No companies with earnings in the window.</td></tr>'}</table></div>
-   <div class="note">Implied = ATM straddle ÷ price at the first expiry after the report. Past avg = average 2-day move on past reports. Ratio below 0.85 = options cheap vs history. "+200%" = move a long ATM option needs at expiry for +200%, and how often past reports did it. Spread = buy ATM, sell one implied move away: max return and hit rate. Faded rows have wide markets. ${esc(s.note||'')}</div></div>`;
+   ${ok(s.tested)?`<div class="small mut" style="margin-bottom:8px">Tested ${s.tested} structures · ${s.passed} with EV above 0 after costs · rules ${esc(s.rules||'')}. Expect some to pass by luck: the record below shows if they hold up.</div>`:''}
+   <div class="filters"><span class="seg" data-seg="scan">${[['best','Best score'],['ev','Best EV'],['call','Calls'],['put','Puts'],['cheap','Cheapest vol'],['date','Soonest']].map(([k,l])=>`<button data-s="${k}" class="${k===scanSort?'on':''}">${l}</button>`).join('')}</span></div>
+   <div class="tscroll"><table class="t"><tr><th class="l">Ticker</th><th>Event move vs past</th><th>Call (best structure)</th><th>Put (best structure)</th><th>Score C/P</th><th>P/C vol</th></tr>${rows.map(tr).join('')||'<tr><td colspan="6" class="l mut">No companies with earnings in the window.</td></tr>'}</table></div>
+   <div class="note">Event move = the ATM straddle less the normal-day variance (from the next expiry), so it is the report only. Ratio below 0.85 = options cheap vs past reports. EV = average return over the stock's past report moves and the market's own odds from the strike chain, blended ${ok(s.settings?.shrink_k)?nf(s.settings.shrink_k,0):5} parts market to 1 part per past report. It uses fill prices (buy at the ask, sell at the bid), half the spread to exit and fees. "+200%" = chance of +200% or more: blended, then the market's chain, then past reports. Size = ${ok(s.settings?.kelly_fraction)?nf(s.settings.kelly_fraction*100,0):50}% of full Kelly, as a share of the speculative sleeve. Flat = return if the stock does not move (theta and IV crush). Cost = round-trip cost as a share of the mid. Faded rows have wide markets. ${esc(s.note||'')}</div></div>${recordCard(s.record)}`;
+}
+function recordCard(rc){
+  if(!rc) return '';
+  const pc=v=>ok(v)?`${Math.round(v*100)}%`:'–';
+  if(!rc.n) return `<div class="card" style="margin-top:12px"><h2>Scan record</h2><div class="empty">Every structure the scan tests is kept as a paper trade and settled at the close after the report. ${rc.open?`${rc.open} are open now. `:''}Results show here after the first reports.</div></div>`;
+  const b=rc.brier||{}, g=x=>x?.n?`${x.n} (${x.events} event${x.events===1?'':'s'}) · avg ${pct(x.avg,0)} · +200% ${pc(x.hit)} · up ${pc(x.win)}${ok(x.t)?` · t ${nf(x.t,1)}`:''}`:'none';
+  const bs=(l,x)=>x?`<div>${l}</div><div class="mono">${nf(x.score,3)} <span class="tiny mut">n ${x.n}</span></div>`:'';
+  return `<div class="card" style="margin-top:12px"><h2>Scan record<span class="r">${rc.n} settled · ${rc.events} event${rc.events===1?'':'s'} · rules ${esc(rc.rules)}</span></h2>
+   <div class="kv">${bs('Brier: model odds',b.model)}${bs('Brier: market odds',b.market)}${bs('Brier: past reports only',b.history)}
+    <div>Passed (EV above 0)</div><div class="mono small">${g(rc.passed)}</div><div>Did not pass</div><div class="mono small">${g(rc.failed)}</div></div>
+   ${rc.buckets?.length?`<div class="tscroll" style="margin-top:8px"><table class="t"><tr><th class="l">Model odds of +200%</th><th>Trades</th><th>Predicted</th><th>Happened</th></tr>${rc.buckets.map(x=>`<tr><td class="l mono">${pc(x.lo)}–${pc(x.hi)}</td><td class="mono">${x.n}</td><td class="mono">${pc(x.pred)}</td><td class="mono ${Math.abs(x.obs-x.pred)>0.1?'neg':''}">${pc(x.obs)}</td></tr>`).join('')}</table></div>`:''}
+   <div class="note">Brier score: lower is better. The model must beat the market's own odds to show an edge. Structures on one event move together, so count events, not trades. A t above 2 (3 is safer when many rules were tried) starts to mean something. Settled at the model value at the close of the first session after the report. ${rc.older?`${rc.older} trades from older rules are not in these numbers.`:''}</div></div>`;
 }
 function trackerCard(){
   const all=D.ideas?.ideas||[]; if(!all.length) return `<div class="card" style="margin-top:12px"><h2>Idea tracker</h2><div class="empty">Each flagged idea is priced here every trading day from the Cboe option chain.</div></div>`;
   const closed=all.filter(x=>x.status==='closed'&&ok(x.ret)); const wins=closed.filter(x=>x.ret>0).length; const avg=closed.length?closed.reduce((a,x)=>a+x.ret,0)/closed.length:null;
-  const row=x=>`<tr><td><b class="mono">${esc(x.ticker)}</b> <span class="small">${esc(x.structure||'')}</span><div class="tiny mut">${dLabel(x.flagged,false)} · ${esc(x.kind==='ideas'?'earnings':x.kind||'')}</div></td><td class="mono">${ok(x.entry)?nf(x.entry):'–'}</td><td class="mono">${ok(x.value)?nf(x.value):'–'}</td><td class="mono ${cls(x.ret)}">${ok(x.ret)?pct(x.ret,0):'–'}</td><td class="mono ${cls(x.best)}">${ok(x.best)&&x.best>-1?pct(x.best,0):'–'}</td><td><span class="chip ${x.status==='open'?'acc':''}">${esc(x.status)}</span></td></tr>`;
+  const gk=x=>x.greeks&&x.status==='open'?`<div class="tiny mut">per contract: Δ ${nf(x.greeks.delta*100,0)} · Θ ${sgn(x.greeks.theta*100,0)}/day · vega ${sgn(x.greeks.vega*100,0)}/pt</div>`:'';
+  const row=x=>`<tr><td><b class="mono">${esc(x.ticker)}</b> <span class="small">${esc(x.structure||'')}</span><div class="tiny mut">${dLabel(x.flagged,false)} · ${esc(x.kind==='ideas'?'earnings':x.kind||'')}</div>${gk(x)}</td><td class="mono">${ok(x.entry)?nf(x.entry):'–'}${ok(x.entry_fill)?`<div class="tiny mut">fill ${nf(x.entry_fill)}</div>`:''}</td><td class="mono">${ok(x.value)?nf(x.value):'–'}</td><td class="mono ${cls(x.ret)}">${ok(x.ret)?pct(x.ret,0):'–'}</td><td class="mono ${cls(x.ret_fill)}">${ok(x.ret_fill)?pct(x.ret_fill,0):'–'}</td><td class="mono ${cls(x.best)}">${ok(x.best)&&x.best>-1?pct(x.best,0):'–'}</td><td><span class="chip ${x.status==='open'?'acc':''}">${esc(x.status)}</span></td></tr>`;
   return `<div class="card" style="margin-top:12px"><h2>Idea tracker<span class="r">${closed.length?`${wins}/${closed.length} closed ideas up · avg ${pct(avg,0)}`:''}</span></h2>
-   <div class="tscroll"><table class="t"><tr><th class="l">Idea</th><th>Entry</th><th>Now</th><th>Return</th><th>Best</th><th>Status</th></tr>${all.map(row).join('')}</table></div>
-   <div class="note">Entry = net mid price the first time the data job saw the idea. Values are Cboe delayed mids, not fills. After expiry, value = intrinsic value.</div></div>`;
+   <div class="tscroll"><table class="t"><tr><th class="l">Idea</th><th>Entry</th><th>Now</th><th>Return (mid)</th><th>Return (fill)</th><th>Best</th><th>Status</th></tr>${all.map(row).join('')}</table></div>
+   <div class="note">Entry = net mid price the first time the data job saw the idea. "Fill" = buy at the ask and sell at the bid, at entry and at exit: what you get after the spread. Values are Cboe delayed prices. After expiry, value = intrinsic value. Greeks are per contract (×100 shares), from Black-Scholes with each leg's IV.</div></div>`;
 }
 
 /* ---------------- News */
