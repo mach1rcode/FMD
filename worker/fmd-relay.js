@@ -20,6 +20,7 @@
  *   The worker then starts the FMD "Data" workflow every 15 minutes.
  *
  * Use: GET /?url=<encoded https URL>    GET /health    GET /probe (tests each site once)
+ *      GET /sub/... (private Substack for the News tab; see the Substack section below)
  */
 const ALLOW = [
   'query1.finance.yahoo.com', 'query2.finance.yahoo.com', 'finance.yahoo.com', 'feeds.finance.yahoo.com',
@@ -54,6 +55,222 @@ async function relay(target) {
   return cors(out);
 }
 
+/* ======================= Substack (private) =======================
+ * Research, comments and Chat from one paid Substack, for the FMD News tab.
+ * The text goes from Substack to this worker to your FMD app only. Nothing goes to GitHub.
+ * Every /sub/ request must send the header X-FMD-Key with the value of APP_KEY.
+ *
+ * Setup (Settings > Variables and Secrets > Add > type "Secret"):
+ *   APP_KEY        Make it in FMD > Settings > Substack > "Make a key". Required.
+ *   SUBSTACK_FEED  Your private RSS link from the Substack app (full paid posts).
+ *   SUBSTACK_SID   The value of your "substack.sid" cookie (comments and Chat).
+ *                  You can also paste a full cookie string, for example "substack.sid=...; substack.lli=...".
+ * Optional plain-text variables: SUBSTACK_HOST (www.citriniresearch.com), SUBSTACK_SUB (citriniresearch),
+ *   SUBSTACK_PUB_ID (836125), SUBSTACK_NAME (Citrini Research).
+ *
+ * Routes: /sub/health  /sub/posts  /sub/post?slug=  /sub/comments?id=  /sub/chat  /sub/thread?id=
+ */
+const SUB = { host: 'www.citriniresearch.com', sub: 'citriniresearch', pub: 836125, name: 'Citrini Research' };
+const APP_ORIGINS = ['https://mach1rcode.github.io', 'http://localhost:8765'];
+const MEMO = new Map();   // short in-memory cache (the Cache API does not work on workers.dev)
+let FULL = new Map();     // slug -> feed item with full HTML
+
+function subCfg(env) {
+  return { host: env.SUBSTACK_HOST || SUB.host, sub: env.SUBSTACK_SUB || SUB.sub,
+           pub: Number(env.SUBSTACK_PUB_ID || SUB.pub), name: env.SUBSTACK_NAME || SUB.name };
+}
+function subHeaders(req, extra) {
+  const o = req.headers.get('Origin') || '';
+  const h = Object.assign({ 'Vary': 'Origin' }, extra || {});
+  if (APP_ORIGINS.includes(o)) h['Access-Control-Allow-Origin'] = o;
+  return h;
+}
+function subJson(req, obj, status = 200) {
+  return new Response(JSON.stringify(obj), { status, headers: subHeaders(req, { 'Content-Type': 'application/json', 'Cache-Control': 'private, no-store' }) });
+}
+function subPreflight(req) {
+  return new Response(null, { status: 204, headers: subHeaders(req, {
+    'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'X-FMD-Key', 'Access-Control-Max-Age': '86400' }) });
+}
+function sameKey(a, b) {
+  if (!a || !b || a.length !== b.length) return false;
+  let r = 0; for (let i = 0; i < a.length; i++) r |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return r === 0;
+}
+async function memo(key, ttl, fn, fresh) {
+  const hit = MEMO.get(key);
+  if (!fresh && hit && hit.exp > Date.now()) return hit.v;
+  const v = await fn();
+  if (v && !v.error) MEMO.set(key, { v, exp: Date.now() + ttl * 1000 });
+  if (MEMO.size > 300) MEMO.delete(MEMO.keys().next().value);
+  return v;
+}
+function cookie(env) {
+  const s = (env.SUBSTACK_SID || '').trim();
+  if (!s) return '';
+  return s.includes('=') ? s : `substack.sid=${s}`;
+}
+// GET with up to 4 manual redirects, so the cookie is sent again after each redirect.
+async function sget(url, env, opt = {}) {
+  const h = { 'User-Agent': UA, 'Accept': opt.accept || 'application/json', 'Accept-Language': 'en-US,en;q=0.9' };
+  if (opt.auth && cookie(env)) h.Cookie = cookie(env);
+  let u = url;
+  for (let i = 0; i < 5; i++) {
+    const r = await fetch(u, { headers: h, redirect: 'manual' });
+    if (r.status >= 300 && r.status < 400 && r.headers.get('location')) { u = new URL(r.headers.get('location'), u).toString(); continue; }
+    return r;
+  }
+  throw new Error('too many redirects');
+}
+function tagOf(s, name) {
+  const m = s.match(new RegExp(`<${name}(?:\\s[^>]*)?>([\\s\\S]*?)</${name}>`, 'i'));
+  if (!m) return '';
+  let v = m[1].trim();
+  const c = v.match(/^<!\[CDATA\[([\s\S]*?)\]\]>$/);
+  return c ? c[1] : v.replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, '&');
+}
+function plain(html) {
+  return (html || '').replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;|&#8217;/g, "'")
+    .replace(/\s+/g, ' ').trim();
+}
+function parseFeed(xml) {
+  const out = [];
+  for (const m of xml.matchAll(/<item>([\s\S]*?)<\/item>/g)) {
+    const s = m[1], link = tagOf(s, 'link'), d = tagOf(s, 'pubDate');
+    out.push({ slug: (link.match(/\/p\/([^/?#]+)/) || [])[1] || '', title: tagOf(s, 'title'), link,
+               date: d ? new Date(d).toISOString() : null, desc: tagOf(s, 'description'), html: tagOf(s, 'content:encoded') });
+  }
+  return out;
+}
+function postRow(f, a) {
+  const html = (f && f.html) || '';
+  return { id: a ? a.id : null, slug: (f && f.slug) || (a && a.slug), title: (f && f.title) || (a && a.title) || '',
+           subtitle: (a && a.subtitle) || '', date: (a && a.post_date) || (f && f.date), url: (a && a.canonical_url) || (f && f.link),
+           audience: a ? a.audience : null, type: a ? a.type : 'newsletter', comments: a ? a.comment_count : null,
+           reactions: a ? a.reaction_count : null, full: plain(html).length > 1500,
+           excerpt: plain(html || (f && f.desc) || (a && a.description) || '').slice(0, 320) };
+}
+async function subPosts(env, fresh) {
+  const c = subCfg(env);
+  return memo('posts', 600, async () => {
+    const out = { name: c.name, host: c.host, posts: [], src: {} };
+    let feed = [], arch = [];
+    if (env.SUBSTACK_FEED) {
+      try { const r = await sget(env.SUBSTACK_FEED, env, { accept: 'application/rss+xml, application/xml, text/xml, */*' });
+            out.src.feed = r.status; if (r.ok) feed = parseFeed(await r.text()); }
+      catch (e) { out.src.feed = String(e); }
+    } else out.src.feed = 'not set';
+    try { const r = await sget(`https://${c.host}/api/v1/archive?sort=new&limit=25`, env, { auth: true });
+          out.src.archive = r.status; if (r.ok) arch = await r.json(); }
+    catch (e) { out.src.archive = String(e); }
+    const bySlug = new Map((Array.isArray(arch) ? arch : []).map(p => [p.slug, p])), seen = new Set(), rows = [];
+    for (const f of feed) { seen.add(f.slug); rows.push(postRow(f, bySlug.get(f.slug))); }
+    for (const a of bySlug.values()) if (!seen.has(a.slug)) rows.push(postRow(null, a));
+    rows.sort((x, y) => String(y.date || '').localeCompare(String(x.date || '')));
+    FULL = new Map(feed.filter(f => f.slug && f.html).map(f => [f.slug, f]));
+    out.posts = rows.slice(0, 30);
+    if (!out.posts.length) out.error = `no posts (feed ${out.src.feed}, archive ${out.src.archive})`;
+    return out;
+  }, fresh);
+}
+async function subPost(env, slug) {
+  if (!/^[a-z0-9-]{1,200}$/i.test(slug || '')) return { error: 'bad slug' };
+  const c = subCfg(env);
+  if (!FULL.has(slug)) await subPosts(env, !MEMO.has('posts') ? false : true);
+  const f = FULL.get(slug);
+  let html = (f && f.html) || '', src = 'feed', title = f && f.title, date = f && f.date, url = f && f.link;
+  if (plain(html).length < 1500) {
+    try { const r = await sget(`https://${c.host}/api/v1/posts/${slug}`, env, { auth: true });
+          if (r.ok) { const p = await r.json(); if ((p.body_html || '').length > html.length) { html = p.body_html; src = 'api'; }
+                      title = title || p.title; date = date || p.post_date; url = url || p.canonical_url; } }
+    catch (e) {}
+  }
+  return { slug, title, date, url, html, src, full: plain(html).length > 1500 };
+}
+function commentRow(x) {
+  const reactions = x.reaction_count != null ? x.reaction_count : Object.values(x.reactions || {}).reduce((s, v) => s + (+v || 0), 0);
+  return { id: x.id, name: x.name || (x.user && x.user.name) || '', handle: x.handle || '', date: x.date || x.created_at || null,
+           body: x.body || '', reactions, writer: !!(x.is_author || x.author_is_admin || (x.metadata && x.metadata.is_author)),
+           children: (x.children || []).map(commentRow) };
+}
+async function subComments(env, id, fresh) {
+  if (!/^\d{1,14}$/.test(id || '')) return { error: 'bad id' };
+  const c = subCfg(env);
+  return memo('c' + id, 300, async () => {
+    const q = `/api/v1/post/${id}/comments?all_comments=true&sort=newest_first`;
+    const hosts = [c.host, `${c.sub}.substack.com`];
+    const tried = {};
+    for (let i = 0; i < hosts.length; i++) {
+      try { const r = await sget(`https://${hosts[i]}${q}`, env, { auth: true }); tried[hosts[i]] = r.status;
+            if (r.ok) { const j = await r.json(); const list = (j.comments || []).map(commentRow);
+                        if (list.length || i === hosts.length - 1) return { comments: list, host: hosts[i], tried }; } }
+      catch (e) { tried[hosts[i]] = String(e); }
+    }
+    return { comments: [], tried };
+  }, fresh);
+}
+async function subChat(env, fresh) {
+  const c = subCfg(env);
+  return memo('chat', 180, async () => {
+    const r = await sget(`https://substack.com/api/v1/community/publications/${c.pub}/posts`, env, { auth: true });
+    if (!r.ok) return { threads: [], status: r.status, error: r.status === 401 || r.status === 403 ? 'Chat needs a valid SUBSTACK_SID cookie' : r.status === 402 ? 'Chat needs a paid subscription' : 'HTTP ' + r.status };
+    const j = await r.json();
+    return { status: r.status, threads: (j.threads || []).map(t => {
+      const p = t.communityPost || {}, u = t.user || {};
+      return { id: p.id, date: p.created_at, body: p.body || '', comments: p.comment_count || 0, reactions: p.reaction_count || 0,
+               name: u.name || '', handle: u.handle || '', writer: !!(t.pub_roles && t.pub_roles.role === 'admin'),
+               images: (p.mediaAttachments || []).filter(m => m.type === 'image' && m.url).map(m => m.url).slice(0, 4) };
+    }) };
+  }, fresh);
+}
+async function subThread(env, id) {
+  if (!/^[a-z0-9-]{6,64}$/i.test(id || '')) return { error: 'bad id' };
+  return memo('t' + id, 120, async () => {
+    const r = await sget(`https://substack.com/api/v1/community/posts/${id}/comments?order=asc&initial=true`, env, { auth: true });
+    if (!r.ok) return { replies: [], status: r.status, error: 'HTTP ' + r.status };
+    const j = await r.json();
+    return { status: r.status, more: !!j.more, replies: (j.replies || []).map(x => {
+      const m = x.comment || {}, u = x.user || {};
+      return { id: m.id, date: m.created_at, body: m.body || '', reactions: m.reaction_count || 0, name: u.name || '', handle: u.handle || '',
+               writer: !!(x.pub_roles && x.pub_roles.role === 'admin'),
+               images: (m.mediaAttachments || []).filter(a => a.type === 'image' && a.url).map(a => a.url).slice(0, 4) };
+    }) };
+  });
+}
+// Counts and status codes only, no content: shows which parts work.
+async function subHealth(env) {
+  const c = subCfg(env);
+  const out = { name: c.name, host: c.host, pub: c.pub, secrets: { APP_KEY: !!env.APP_KEY, SUBSTACK_FEED: !!env.SUBSTACK_FEED, SUBSTACK_SID: !!env.SUBSTACK_SID } };
+  try { const p = await subPosts(env, true);
+        out.posts = { feed: p.src.feed, archive: p.src.archive, count: p.posts.length, full_text: p.posts.filter(x => x.full).length };
+        const withC = p.posts.find(x => x.id && x.comments > 0);
+        if (withC) { const cm = await subComments(env, String(withC.id), true); out.comments = { post_comments: withC.comments, returned: cm.comments.length, tried: cm.tried }; }
+        else out.comments = { note: 'no recent post with comments' }; }
+  catch (e) { out.posts = { error: String(e) }; }
+  try { const ch = await subChat(env, true); out.chat = { status: ch.status, threads: ch.threads.length, error: ch.error }; }
+  catch (e) { out.chat = { error: String(e) }; }
+  return out;
+}
+async function substack(req, env, u) {
+  if (req.method === 'OPTIONS') return subPreflight(req);
+  if (req.method !== 'GET') return subJson(req, { error: 'GET only' }, 405);
+  if (!env.APP_KEY) return subJson(req, { error: 'APP_KEY not set in the worker' }, 401);
+  if (!sameKey(req.headers.get('X-FMD-Key') || '', env.APP_KEY)) return subJson(req, { error: 'bad key' }, 401);
+  const q = u.searchParams;
+  try {
+    switch (u.pathname) {
+      case '/sub/health': return subJson(req, await subHealth(env));
+      case '/sub/posts': return subJson(req, await subPosts(env, q.get('fresh') === '1'));
+      case '/sub/post': return subJson(req, await subPost(env, q.get('slug')));
+      case '/sub/comments': return subJson(req, await subComments(env, q.get('id'), q.get('fresh') === '1'));
+      case '/sub/chat': return subJson(req, await subChat(env, q.get('fresh') === '1'));
+      case '/sub/thread': return subJson(req, await subThread(env, q.get('id')));
+    }
+  } catch (e) { return subJson(req, { error: String(e) }, 502); }
+  return subJson(req, { error: 'not found' }, 404);
+}
+
 async function dispatch(env) {
   if (!env.GH_TOKEN) return { ok: false, error: 'GH_TOKEN not set' };
   const r = await fetch('https://api.github.com/repos/mach1rcode/FMD/actions/workflows/data.yml/dispatches', {
@@ -72,9 +289,11 @@ export default {
 
   async fetch(req, env) {
     const u = new URL(req.url);
+    if (u.pathname.startsWith('/sub/')) return substack(req, env, u);
     if (req.method === 'OPTIONS') return cors(new Response(null, { status: 204 }));
     if (req.method !== 'GET') return json({ error: 'GET only' }, 405);
-    if (u.pathname === '/health') return json({ ok: true, name: 'fmd-relay', time: new Date().toISOString(), key: !!env.KEY, timer: !!env.GH_TOKEN });
+    if (u.pathname === '/health') return json({ ok: true, name: 'fmd-relay', time: new Date().toISOString(), key: !!env.KEY, timer: !!env.GH_TOKEN,
+      substack: { key: !!env.APP_KEY, feed: !!env.SUBSTACK_FEED, sid: !!env.SUBSTACK_SID } });
     if (env.KEY && u.searchParams.get('key') !== env.KEY) return json({ error: 'bad key' }, 401);
     if (u.pathname === '/probe') {
       const tests = {

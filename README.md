@@ -14,7 +14,7 @@ Open: https://mach1rcode.github.io/FMD/
 | Calendar | Economic releases, FOMC, earnings, option and VIX expiries, Treasury auctions, holidays. Filter by type, importance or ticker. A bell marks items that send an alert |
 | Brief | Each morning brief: regime, score, top 3, live triggers, scenarios, snapshot levels with live prices, scorecard, changes, and the full email |
 | Options | The daily option search (earnings trades, index spreads, LEAPS, long shots, rejects), the model earnings scan (implied vs past moves, EV check for +200%, call and put spreads, flow), and the idea tracker that prices each flagged contract every day |
-| News | Yahoo Finance and Hacker News |
+| News | Yahoo Finance, Hacker News, and Citrini (private Substack: research with full paid text, post comments, subscriber Chat) |
 | Tax guide | Federal tax reference for the year: brackets for each filing status, capital gains, standard and senior deduction, gift and estate, Social Security, Medicare and IRMAA, IRA, HSA, workplace plans, SEP and SIMPLE, AMT, SALT, the Uniform Lifetime Table, with the prior year beside each item. It has a quick tax estimate, an RMD calculator, a print view and links to every source |
 | Sift | The Sift screener, inside the dashboard |
 | Outlast, Tax | Placeholders. Put a web address in Settings › Apps to open the app here |
@@ -90,6 +90,14 @@ Settings › Data status in the app shows which sources worked in the last run. 
 - `RELAY_KEY` (repository secret): the same value as the `KEY` secret on the relay worker, if you lock the relay.
 - `FINNHUB_API_KEY` (repository secret): a free Finnhub key, if the Nasdaq earnings calendar stops working.
 - `config/settings.json`: earnings list size, key earnings tickers, the price proxy, contact email.
+
+## Private Substack (News › Citrini)
+
+- Paid posts, comments and Chat come from the `fmd-relay` Cloudflare worker straight to the app. They never go to GitHub: this repository is public.
+- The worker needs three secrets: `APP_KEY` (made in FMD › Settings › Substack › Make a key), `SUBSTACK_FEED` (your private RSS link, it contains `/feed/private/`), `SUBSTACK_SID` (your `substack.sid` cookie from substack.com, for comments and Chat).
+- Each device keeps the key in its own storage (Settings › Substack). Settings › Substack › Test shows which part works.
+- The worker caches answers in memory: posts 10 minutes, comments 5, Chat 3. The News tab shows a "new" badge for new posts and Chat threads.
+- Comments and Chat use Substack's unofficial web API. If Substack changes it, or the cookie expires (it lasts months), those parts stop. Then get a new cookie, or ask Claude to update the worker.
 
 ## Tax guide data
 

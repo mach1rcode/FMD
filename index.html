@@ -268,6 +268,31 @@ table.tx b.chg{color:var(--accent);font-weight:600}
   .ult div{font-size:9px;padding:1px 0}
   @page{margin:10mm}
 }
+
+/* private substack */
+.subl .it{display:block;padding:12px 0;border-bottom:1px solid var(--grid);cursor:pointer}
+.subl .it:last-child{border-bottom:0}
+.subl .t{font-size:15px;font-weight:600;line-height:1.3}
+.subl .st{font-size:13px;color:var(--ink2);margin-top:2px;line-height:1.35}
+.subl .x{font-size:12.5px;color:var(--ink3);margin-top:5px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.subl .m,.chat .m{font-size:11.5px;color:var(--ink3);margin-top:6px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chat .msg{padding:12px 0;border-bottom:1px solid var(--grid)}
+.chat .msg:last-child{border-bottom:0}
+.chat .who{font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.chat .who .tiny{font-weight:400}
+.chat .body{font-size:14px;line-height:1.45;margin-top:4px;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat .body.clamp{display:-webkit-box;-webkit-line-clamp:8;-webkit-box-orient:vertical;overflow:hidden}
+.chat .imgs{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chat .imgs img{max-height:160px;max-width:48%;border-radius:8px;object-fit:cover;background:var(--surface2)}
+.chat .replies{margin:8px 0 0 4px;padding-left:12px;border-left:2px solid var(--line)}
+.chat .reply{padding:8px 0}
+.lnk{color:var(--accent);font-weight:600;font-size:12px}
+.wbadge{font-size:10px;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 6px}
+.subframe{width:100%;border:0;min-height:50vh;display:block;background:transparent}
+.sheet.reading{max-height:94vh}
+@media(min-width:760px){.sheet.reading{width:740px;margin-left:-370px;top:3vh;max-height:94vh}}
+.sheet h3 .ttl{flex:1;min-width:0;line-height:1.25}
+.subtest td{font-size:12px}
 </style>
 </head>
 <body>
@@ -912,10 +937,145 @@ function trackerCard(){
 
 /* ---------------- News */
 let newsTab=LS.get('newsTab','yahoo');
+/* ---------------- Private Substack (from the FMD relay worker; nothing goes to GitHub) */
+const SUBW_DEF='https://fmd-relay.rpaschen.workers.dev', SUBNAME='Citrini', SUBFULL='Citrini Research';
+const SUBS={posts:null, chat:null, err:{}, busy:{}, at:{}, thr:{}, newPosts:0, newChat:0,
+  seenP:LS.get('subSeenP','')||new Date(Date.now()-3*864e5).toISOString(), seenC:LS.get('subSeenC','')||new Date(Date.now()-864e5).toISOString()};
+let subPane=LS.get('subPane','research'); const subOpen={};
+function subKey(){ return LS.get('subkey',''); }
+function subBase(){ return (LS.get('subw',SUBW_DEF)||SUBW_DEF).replace(/\/+$/,''); }
+async function subGet(path){
+  const k=subKey(); if(!k) throw new Error('No key in Settings › Substack');
+  let r; try{ r=await fetch(subBase()+path,{headers:{'X-FMD-Key':k},cache:'no-store'}); }catch(e){ throw new Error('The worker did not answer. Check the worker address, and that the new worker code is deployed.'); }
+  let j=null; try{ j=await r.json(); }catch(e){}
+  if(!r.ok||!j) throw new Error(j?.error||('HTTP '+r.status));
+  return j;
+}
+async function subLoad(kind, force){
+  if(!subKey()||SUBS.busy[kind]) return;
+  if(!force && SUBS.at[kind] && Date.now()-SUBS.at[kind]<5*60e3) return;
+  SUBS.busy[kind]=1; SUBS.at[kind]=Date.now();
+  try{
+    const j=await subGet(`/sub/${kind}${force?'?fresh=1':''}`);
+    SUBS[kind]=j; SUBS.err[kind]=j.error||null;
+    if(kind==='posts') SUBS.newPosts=(j.posts||[]).filter(p=>p.date&&p.date>SUBS.seenP).length;
+    else SUBS.newChat=(j.threads||[]).filter(t=>t.date&&t.date>SUBS.seenC).length;
+  }catch(e){ SUBS.err[kind]=e.message; }
+  SUBS.busy[kind]=0; render(true);
+}
+function subNew(){ return (SUBS.newPosts||0)+(SUBS.newChat||0); }
+function subAgo(iso){ if(!iso) return ''; const t=Date.parse(iso); if(!t) return ''; const s=(Date.now()-t)/1000;
+  if(s<36*3600) return ago(Math.floor(t/1000)); const d=new Date(t); const y=d.getFullYear()!==new Date().getFullYear();
+  return `${MON[d.getMonth()]} ${d.getDate()}${y?', '+d.getFullYear():''}`; }
+function subText(s){ return esc(s||'').replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g,'<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function subImgs(a){ return a?.length?`<div class="imgs">${a.map(u=>`<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" loading="lazy" alt=""></a>`).join('')}</div>`:''; }
+function subWho(name, writer, date, extra){ return `<div class="who">${esc(name||'Member')}${writer?'<span class="wbadge">Author</span>':''}<span class="tiny mut">${subAgo(date)}${extra||''}</span></div>`; }
+function subSetupCard(){
+  return `<div class="card"><h2>Connect ${SUBFULL}</h2>
+  <div class="small" style="color:var(--ink2);margin-bottom:8px">Paid posts, comments and Chat come from your Cloudflare worker straight to this app. They never go to GitHub, because the FMD repository is public.</div>
+  <ol class="steps">
+    <li>Get your <b>private RSS link</b> for ${SUBFULL} from the Substack app or website (publication menu › RSS). It contains <span class="mono">/feed/private/</span>. Treat it like a password.</li>
+    <li>For comments and Chat: on a computer, sign in at substack.com. Open the browser developer tools › Application (or Storage) › Cookies › substack.com. Copy the value of <span class="mono">substack.sid</span>.</li>
+    <li>Cloudflare › Workers &amp; Pages › <b>fmd-relay</b> › Edit code. Replace the code with the new <a href="https://github.com/${REPO}/blob/main/worker/fmd-relay.js" target="_blank" rel="noopener">worker/fmd-relay.js</a>. Deploy.</li>
+    <li>In FMD, open Settings › Substack › <b>Make a key</b>. The key is copied.</li>
+    <li>fmd-relay › Settings › Variables and Secrets › Add, type Secret: <span class="mono">APP_KEY</span> (the key), <span class="mono">SUBSTACK_FEED</span> (the RSS link), <span class="mono">SUBSTACK_SID</span> (the cookie). Deploy.</li>
+    <li>Settings › Substack › <b>Test</b>.</li></ol>
+  <div class="row" style="margin-top:10px"><button class="btn" id="subGoSettings">Open Settings</button></div></div>`;
+}
+function subView(){
+  if(!subKey()) return subSetupCard();
+  const pane=subPane==='chat'?'chat':'posts';
+  setTimeout(()=>subLoad(pane),0);
+  const head=`<div class="row between" style="margin:0 2px 10px;gap:8px;flex-wrap:wrap"><span class="seg" data-seg="subp"><button data-p="research" class="${pane==='posts'?'on':''}">Research${SUBS.newPosts?` <span class="badge">${SUBS.newPosts}</span>`:''}</button><button data-p="chat" class="${pane==='chat'?'on':''}">Chat${SUBS.newChat?` <span class="badge">${SUBS.newChat}</span>`:''}</button></span>
+    <span class="row" style="gap:8px"><span class="tiny mut">${SUBS.at[pane]?'Checked '+ago(Math.floor(SUBS.at[pane]/1000)):''}</span><button class="btn sec" id="subRefresh">${SUBS.busy[pane]?'Loading…':'Refresh'}</button></span></div>`;
+  const err=SUBS.err[pane], data=SUBS[pane];
+  const errCard = err?`<div class="card" style="margin-bottom:10px"><div class="small"><span class="chip warn">Problem</span> ${esc(err)}</div><div class="note">Open Settings › Substack › Test to see which part fails.</div></div>`:'';
+  if(!data) return head+(err?errCard:loadingView());
+  if(pane==='posts'){
+    const thr=SUBS.seenP, posts=data.posts||[];
+    const newest=posts.reduce((m,p)=>p.date>m?p.date:m,'');
+    if(newest && newest>(LS.get('subSeenP','')||'')){ LS.set('subSeenP',newest); SUBS.newPosts=0; setTimeout(()=>$('.tab.on .badge')?.remove(),0); }
+    return head+errCard+`<div class="card subl">${posts.map(p=>`<div class="it" data-subpost="${esc(p.slug)}" role="button" tabindex="0">
+      <div class="t">${esc(p.title)}${p.date>thr?' <span class="chip acc" style="vertical-align:2px;margin-left:4px">New</span>':''}</div>
+      ${p.subtitle?`<div class="st">${esc(p.subtitle)}</div>`:p.excerpt?`<div class="x">${esc(p.excerpt)}</div>`:''}
+      <div class="m"><span>${subAgo(p.date)}</span>${p.audience==='only_paid'?'<span class="chip">Paid</span>':p.audience==='everyone'?'<span class="chip">Free</span>':''}${p.comments!=null?`<span>${p.comments} comment${p.comments===1?'':'s'}</span>`:''}${p.full?'':'<span class="chip warn">Preview only</span>'}</div></div>`).join('')||'<div class="empty">No posts.</div>'}</div>
+      <div class="note">${esc(data.name||SUBFULL)} · from your worker, cached up to 10 minutes. Tap a post to read it with its comments.</div>`;
+  }
+  const thr=SUBS.seenC, threads=data.threads||[];
+  const newest=threads.reduce((m,t)=>t.date>m?t.date:m,'');
+  if(newest && newest>(LS.get('subSeenC','')||'')){ LS.set('subSeenC',newest); SUBS.newChat=0; setTimeout(()=>$('.tab.on .badge')?.remove(),0); }
+  return head+errCard+`<div class="card chat">${threads.map(t=>{ const o=subOpen[t.id], R=SUBS.thr[t.id];
+    const reps = !o?'' : !R||R==='loading'?'<div class="replies"><div class="tiny mut" style="padding:6px 0">Loading replies…</div></div>'
+      : R.error?`<div class="replies"><div class="tiny neg" style="padding:6px 0">${esc(R.error)}</div></div>`
+      : `<div class="replies">${(R.replies||[]).map(r=>`<div class="reply">${subWho(r.name||r.handle,r.writer,r.date,r.reactions?` · ♥ ${r.reactions}`:'')}<div class="body">${subText(r.body)}</div>${subImgs(r.images)}</div>`).join('')||'<div class="tiny mut">No replies.</div>'}</div>`;
+    return `<div class="msg">${subWho(t.name||t.handle,t.writer,t.date,(t.reactions?` · ♥ ${t.reactions}`:'')+(t.date>thr?' <span class="chip acc">New</span>':''))}
+      <div class="body ${o?'':'clamp'}">${subText(t.body)}</div>${subImgs(t.images)}
+      <div class="m">${t.comments?`<button class="lnk" data-subthr="${esc(t.id)}">${o?'Hide':'Show'} ${t.comments} repl${t.comments===1?'y':'ies'}</button>`:`<button class="lnk" data-subthr="${esc(t.id)}">${o?'Show less':'Show all'}</button>`}</div>${reps}</div>`; }).join('')||'<div class="empty">No Chat threads.</div>'}</div>
+    <div class="note">${SUBFULL} subscriber Chat · from your worker, cached up to 3 minutes.</div>`;
+}
+async function subToggleThread(id){
+  subOpen[id]=!subOpen[id]; render(true);
+  if(subOpen[id] && !SUBS.thr[id]){ SUBS.thr[id]='loading';
+    try{ SUBS.thr[id]=await subGet('/sub/thread?id='+encodeURIComponent(id)); }catch(e){ SUBS.thr[id]={error:e.message}; }
+    render(true); }
+}
+function subComHTML(list, depth){ return (list||[]).map(c=>`<div class="${depth?'reply':'msg'}">${subWho(c.name||c.handle,c.writer,c.date,c.reactions?` · ♥ ${c.reactions}`:'')}<div class="body">${subText(c.body)}</div>${c.children?.length?`<div class="replies">${subComHTML(c.children,depth+1)}</div>`:''}</div>`).join(''); }
+async function openSubPost(slug){
+  const p=(SUBS.posts?.posts||[]).find(x=>x.slug===slug)||{slug};
+  const sh=$('#sheet');
+  sh.innerHTML=`<h3><span class="ttl">${esc(p.title||'')}</span><button class="icon-btn" style="margin-left:8px" id="closeSheet" aria-label="Close">✕</button></h3>
+    <div class="small mut" style="margin:-6px 0 12px">${SUBFULL} · ${subAgo(p.date)}${p.url?` · <a href="${esc(p.url)}" target="_blank" rel="noopener">Open on Substack</a>`:''}</div>
+    <div id="subBody"><div class="empty">Loading the post…</div></div>
+    <h4>Comments${p.comments!=null?` (${p.comments})`:''}</h4><div id="subComments" class="chat"><div class="empty">${p.id?'Loading comments…':'No comments.'}</div></div>`;
+  sh.classList.add('on','reading'); sh.scrollTop=0; $('#sheetBg').style.display='block';
+  try{
+    const j=await subGet('/sub/post?slug='+encodeURIComponent(slug));
+    if(!$('#subBody')) return;
+    const dark=document.documentElement.dataset.theme==='dark';
+    const bg=getComputedStyle(sh).backgroundColor||(dark?'#0e1014':'#f6f5f1');
+    const css=`:root{color-scheme:${dark?'dark':'light'}}html,body{margin:0;background:${bg}}body{padding:0 2px 12px;font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;color:${dark?'#e6e8ec':'#1b1d21'};overflow-wrap:break-word}
+      img,video,svg{max-width:100%;height:auto}iframe{max-width:100%}a{color:${dark?'#8eaefc':'#2350b8'}}figure{margin:18px 0}figcaption{font-size:13px;opacity:.7}
+      h1,h2,h3,h4{line-height:1.25;margin:22px 0 8px}p{margin:0 0 14px}pre,code{white-space:pre-wrap;font-size:14px}table{display:block;max-width:100%;overflow-x:auto;border-collapse:collapse}td,th{border:1px solid ${dark?'#333':'#ddd'};padding:4px 6px;font-size:14px}
+      blockquote{border-left:3px solid ${dark?'#444':'#ccc'};margin:14px 0;padding:2px 14px}hr{border:0;border-top:1px solid ${dark?'#333':'#ddd'};margin:22px 0}
+      .subscription-widget-wrap,.subscription-widget-wrap-editor,.subscribe-widget,.button-wrapper,.captioned-button-wrap,.share-dialog,.paywall,.paywall-jump,.post-ufi,.image-link-expand,.footnote-anchor-container button{display:none!important}`;
+    $('#subBody').innerHTML=`${j.full?'':'<div class="chip warn" style="margin-bottom:8px">Only the preview came back. Check SUBSTACK_FEED in the worker (Settings › Substack › Test).</div>'}<iframe class="subframe" id="subFrame" sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" referrerpolicy="no-referrer" title="Post"></iframe>`;
+    const f=$('#subFrame');
+    const fit=()=>{ try{ f.style.height=(f.contentDocument.documentElement.scrollHeight+8)+'px'; }catch(e){ f.style.height='4000px'; } };
+    f.onload=()=>{ fit(); try{ const d=f.contentDocument; d.querySelectorAll('img').forEach(i=>i.addEventListener('load',fit)); new ResizeObserver(fit).observe(d.body); }catch(e){} };
+    f.srcdoc=`<!doctype html><html><head><meta charset="utf-8"><base target="_blank"><style>${css}</style></head><body>${j.html||'<p>No text came back.</p>'}</body></html>`;
+  }catch(e){ if($('#subBody')) $('#subBody').innerHTML=`<div class="empty">Could not load the post: ${esc(e.message)}</div>`; }
+  if(!p.id) return;
+  try{
+    const c=await subGet('/sub/comments?id='+encodeURIComponent(p.id));
+    if(!$('#subComments')) return;
+    $('#subComments').innerHTML = c.comments?.length ? subComHTML(c.comments,0)
+      : `<div class="empty">${p.comments?'The comments did not come back. Comments need a valid SUBSTACK_SID cookie in the worker.':'No comments yet.'}</div>`;
+  }catch(e){ if($('#subComments')) $('#subComments').innerHTML=`<div class="empty">Could not load comments: ${esc(e.message)}</div>`; }
+}
+function subMakeKey(){ const b=crypto.getRandomValues(new Uint8Array(24)); return btoa(String.fromCharCode(...b)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); }
+async function subTest(){
+  const out=$('#subTestOut'); if(!out) return; out.innerHTML='<div class="tiny mut" style="margin-top:8px">Testing…</div>';
+  try{
+    const h=await subGet('/sub/health'); const s=h.secrets||{}, p=h.posts||{}, c=h.comments||{}, ch=h.chat||{};
+    const okc=v=>v===200, row=(l,good,txt)=>`<tr><td>${l}</td><td>${good?'<span class="chip pos">OK</span>':'<span class="chip warn">Check</span>'}</td><td class="l tiny mut" style="white-space:normal">${txt}</td></tr>`;
+    out.innerHTML=`<table class="t subtest" style="margin-top:8px">
+      ${row('Worker key',s.APP_KEY,'APP_KEY matches')}
+      ${row('Private RSS',okc(p.feed)&&p.full_text>0, s.SUBSTACK_FEED?`HTTP ${esc(String(p.feed))} · ${p.full_text||0} of ${p.count||0} posts with full text`:'SUBSTACK_FEED is not set')}
+      ${row('Post list',okc(p.archive),`HTTP ${esc(String(p.archive))}`)}
+      ${row('Comments',(c.returned||0)>0, !s.SUBSTACK_SID?'SUBSTACK_SID is not set':c.note?esc(c.note):`${c.returned||0} of ${c.post_comments||0} came back · ${esc(JSON.stringify(c.tried||{}))}`)}
+      ${row('Chat',okc(ch.status), !s.SUBSTACK_SID?'SUBSTACK_SID is not set':`HTTP ${esc(String(ch.status??''))} · ${ch.threads||0} threads${ch.error?' · '+esc(ch.error):''}`)}
+    </table>`;
+    SUBS.at={}; subLoad('posts',true); subLoad('chat',true);
+  }catch(e){ out.innerHTML=`<div class="small neg" style="margin-top:8px">${esc(e.message)}</div>`; }
+}
+
 VIEWS.news = () => {
-  const n=D.news; if(!n) return loadingView();
+  const n=D.news;
+  const seg=`<span class="seg" data-seg="news"><button data-n="yahoo" class="${newsTab==='yahoo'?'on':''}">Yahoo Finance</button><button data-n="hn" class="${newsTab==='hn'?'on':''}">Hacker News</button><button data-n="sub" class="${newsTab==='sub'?'on':''}">${SUBNAME}${subNew()&&newsTab!=='sub'?` <span class="badge">${subNew()}</span>`:''}</button></span>`;
+  if(newsTab==='sub') return `<div class="filters">${seg}</div>${subView()}`;
+  if(!n) return loadingView();
   const list=(newsTab==='yahoo'?n.yahoo:n.hn)||[];
-  return `<div class="filters"><span class="seg" data-seg="news"><button data-n="yahoo" class="${newsTab==='yahoo'?'on':''}">Yahoo Finance</button><button data-n="hn" class="${newsTab==='hn'?'on':''}">Hacker News</button></span><span class="small mut">Updated ${ago(n.updated)}</span></div>
+  return `<div class="filters">${seg}<span class="small mut">Updated ${ago(n.updated)}</span></div>
   <div class="card news">${list.map(x=>`<a href="${esc(x.url)}" target="_blank" rel="noopener"><div class="t">${esc(x.title)}</div><div class="m">${esc(x.source||'')}${x.points!=null?` · ${x.points} points`:''}${x.comments!=null?` · <span data-hn="${esc(x.comments_url)}">${x.comments} comments</span>`:''} · ${ago(x.ts)}</div></a>`).join('')||'<div class="empty">No headlines.</div>'}</div>
   <div class="note">X (Twitter) needs a paid API, so it is not included.</div>`;
 };
@@ -1206,6 +1366,13 @@ function openSettings(){
   <h4>What you get</h4><ul class="steps"><li>8:00pm (Sun–Thu): tomorrow's key events and earnings</li><li>7:35am (trading days): the brief's regime and score, today's events, the expected move</li><li>About 30 minutes before ★★★ releases (CPI, jobs, PCE, GDP, FOMC) and before key after-close earnings</li><li>Release results when FRED posts them (CPI, jobs, PCE, GDP)</li><li>During the session: SPX or other assets trade through the brief's triggers, VIX crosses 20 or 30, S&amp;P 500 moves 2%</li><li>When the daily option search is ready: its top ideas</li><li>No alerts from 10:00pm to 6:30am</li></ul>
   <div class="note">To change the rules, edit <a href="https://github.com/${REPO}/blob/main/config/alerts.json" target="_blank" rel="noopener">config/alerts.json</a> or ask Claude.</div>
   ${al.log?.length?`<h4>Recent alerts</h4><table class="t">${al.log.slice().reverse().slice(0,12).map(x=>`<tr><td><b class="small">${esc(x.title)}</b><div class="tiny mut">${esc(x.body)}</div></td><td class="tiny ${x.result==='sent'?'pos':'mut'}">${esc(x.result)}<div class="mut">${ago(x.ts)}</div></td></tr>`).join('')}</table>`:''}
+  <h4>Substack (${SUBFULL})</h4>
+  <div class="small" style="color:var(--ink2);margin-bottom:8px">Paid posts, comments and Chat come from your Cloudflare worker to this device only. Setup steps are in News › ${SUBNAME}.</div>
+  <div class="tiny mut" style="margin-bottom:4px">Worker address</div><input class="txt" id="subW" value="${esc(LS.get('subw',SUBW_DEF))}" autocomplete="off" spellcheck="false">
+  <div class="tiny mut" style="margin:8px 0 4px">Key (the same value as the worker secret APP_KEY)</div>
+  <div class="row" style="gap:6px"><input class="txt" id="subK" type="password" value="${esc(subKey())}" autocomplete="off" spellcheck="false" style="flex:1"><button class="btn sec" id="subMake">Make a key</button></div>
+  <div class="row" style="gap:8px;margin-top:8px"><button class="btn sec" id="subTest">Test</button></div><div id="subTestOut"></div>
+  <div class="note">The key stays on this device. Use the same key on each device.</div>
   <h4>Display</h4><span class="seg" data-seg="theme">${[['light','Light'],['dark','Dark'],['auto','Auto']].map(([k,l])=>`<button data-t="${k}" class="${theme===k?'on':''}">${l}</button>`).join('')}</span>
   <h4>Apps</h4><div class="small mut" style="margin-bottom:6px">Web address for Outlast and Tax, when they are published (leave empty for the placeholder):</div>
   <input class="txt" id="urlOutlast" placeholder="Outlast URL" value="${esc(LS.get('url-outlast',''))}"><div style="height:6px"></div><input class="txt" id="urlTax" placeholder="Tax URL" value="${esc(LS.get('url-tax',''))}">
@@ -1215,7 +1382,7 @@ function openSettings(){
   <div class="note">Data: ${esc(DATA)}<br>FMD is for research. Not a recommendation.</div>`;
   $('#sheet').classList.add('on'); $('#sheetBg').style.display='block';
 }
-function closeSheet(){ $('#sheet').classList.remove('on'); $('#sheetBg').style.display='none'; }
+function closeSheet(){ const sh=$('#sheet'); sh.classList.remove('on'); $('#sheetBg').style.display='none'; if(sh.classList.contains('reading')){ sh.classList.remove('reading'); setTimeout(()=>{ if(!sh.classList.contains('on')) sh.innerHTML=''; },250); } }
 function applyTheme(){ const t=LS.get('theme','light'); const dark = t==='dark' || (t==='auto' && matchMedia('(prefers-color-scheme: dark)').matches);
   document.documentElement.dataset.theme = dark?'dark':'light'; $('meta[name=theme-color]').content = dark?'#0e1014':'#f6f5f1'; }
 
@@ -1224,7 +1391,7 @@ let route='home', routeSub=null;
 function parseHash(){ const h=(location.hash||'#home').slice(1).split('/'); route=TABS.some(t=>t[0]===h[0])?h[0]:'home'; routeSub=h[1]||null; }
 function render(keepScroll){
   parseHash();
-  $('#tabs').innerHTML=TABS.map(([k,l])=>`<a class="tab ${k===route?'on':''}" href="#${k}">${l}${k==='brief'&&latestBriefMeta()?.date===et().iso?'<span class="badge">new</span>':''}</a>`).join('');
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<a class="tab ${k===route?'on':''}" href="#${k}">${l}${k==='brief'&&latestBriefMeta()?.date===et().iso?'<span class="badge">new</span>':''}${k==='news'&&subNew()?'<span class="badge">new</span>':''}</a>`).join('');
   const st=marketState(); $('#mkt').innerHTML=`<span class="dot ${st.k}"></span>${esc(st.t)}`;
   const upd=D.status?.finished ? Math.floor(new Date(D.status.finished).getTime()/1000) : D.market?.updated;
   $('#age').textContent = `${st.s}${upd?' · data '+ago(upd):''}`;
@@ -1243,6 +1410,7 @@ function render(keepScroll){
     : `FMD · For internal research purposes only. Not a recommendation.<br>Data: Yahoo Finance, Cboe, FRED, U.S. Treasury, Federal Reserve, BLS, BEA, Census, TreasuryDirect, Nasdaq, Hacker News.`;
 }
 document.addEventListener('click', ev=>{
+  const sp=ev.target.closest('[data-subpost]'); if(sp && !ev.target.closest('a')){ openSubPost(sp.dataset.subpost); return; }
   const t=ev.target.closest('button,[data-m],[data-hn]'); if(!t) return;
   const seg=t.closest('[data-seg]')?.dataset.seg;
   if(seg==='mseg'){ mSeg=t.dataset.k; LS.set('mseg',mSeg); location.hash='#markets'; render(); return; }
@@ -1252,6 +1420,13 @@ document.addEventListener('click', ev=>{
   if(t.id==='btnRej'){ showRejected=!showRejected; render(true); return; }
   if(seg==='calmin'){ calMin=+t.dataset.v; LS.set('calmin',calMin); render(true); return; }
   if(seg==='news'){ newsTab=t.dataset.n; LS.set('newsTab',newsTab); render(true); return; }
+  if(seg==='subp'){ subPane=t.dataset.p; LS.set('subPane',subPane); render(true); return; }
+  if(t.dataset.subthr){ subToggleThread(t.dataset.subthr); return; }
+  if(t.id==='subRefresh'){ const k=subPane==='chat'?'chat':'posts'; subLoad(k,true); render(true); return; }
+  if(t.id==='subGoSettings'){ openSettings(); setTimeout(()=>$('#subK')?.scrollIntoView({block:'center'}),250); return; }
+  if(t.id==='subMake'){ const k=subMakeKey(); LS.set('subkey',k); const i=$('#subK'); if(i) i.value=k; SUBS.at={};
+    navigator.clipboard.writeText(k).then(()=>toast('Key copied. Add it to the worker as the secret APP_KEY.')).catch(()=>toast('Copy the key from the box')); if(i) i.type='text'; return; }
+  if(t.id==='subTest'){ subTest(); return; }
   if(seg==='taxst'){ taxSt=t.dataset.s; LS.set('taxSt',taxSt); render(true); return; }
   if(t.dataset.tyr){ taxYear=+t.dataset.tyr; if(taxYear===taxAuto()) taxYear=null; render(true); return; }
   if(t.id==='btnPrint'){ window.print(); return; }
@@ -1274,6 +1449,8 @@ document.addEventListener('change', ev=>{
   if(ev.target.id==='bsel'){ location.hash='#brief/'+ev.target.value; }
   if(ev.target.id==='osel'){ location.hash='#options/'+ev.target.value; }
   if(ev.target.id==='urlOutlast'){ LS.set('url-outlast', ev.target.value.trim()); }
+  if(ev.target.id==='subW'){ LS.set('subw', ev.target.value.trim()||SUBW_DEF); SUBS.at={}; }
+  if(ev.target.id==='subK'){ LS.set('subkey', ev.target.value.trim()); SUBS.at={}; SUBS.err={}; render(true); }
   if(ev.target.id==='urlTax'){ LS.set('url-tax', ev.target.value.trim()); }
 });
 document.addEventListener('input', ev=>{ const tid=ev.target.id;
@@ -1287,10 +1464,11 @@ window.addEventListener('hashchange', ()=>{ const r=route; parseHash(); if(route
 let rz; window.addEventListener('resize', ()=>{ clearTimeout(rz); rz=setTimeout(()=>drawCharts($('#view')),150); });
 setInterval(()=>{ $$('[data-cd]').forEach(el=>el.textContent=countdown(+el.dataset.cd)); const st=marketState(); $('#mkt').innerHTML=`<span class="dot ${st.k}"></span>${esc(st.t)}`; }, 30000);
 setInterval(()=>{ if(document.visibilityState==='visible'){ const s=marketState().k; if(s!=='closed' || Date.now()-(D._loaded||0)>15*60e3) load(); } }, 3*60e3);
+setInterval(()=>{ if(document.visibilityState==='visible' && subKey()){ subLoad('posts'); subLoad('chat'); } }, 5*60e3+5000);
 document.addEventListener('visibilitychange', ()=>{ if(document.visibilityState==='visible' && Date.now()-(D._loaded||0)>2*60e3) load(); });
 matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', ()=>{ applyTheme(); render(true); });
 
-applyTheme(); render(); load();
+applyTheme(); render(); load(); if(subKey()){ subLoad('posts'); subLoad('chat'); }
 if('serviceWorker' in navigator && location.protocol==='https:') navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
