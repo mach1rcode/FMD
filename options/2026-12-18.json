@@ -1,0 +1,100 @@
+{
+ "date": "2026-12-18",
+ "title": "Option search — Fri, Dec 18, 2026",
+ "vix": {
+  "level": 21.05,
+  "note": "VIX is 21.05 in early trade (20.38 at the Dec 17 close), so the brief's bull trigger (VIX under 22) is met. The curve is in contango (VIX/VIX3M 0.956). VIX9D (19.48) is now under VIX: the MU and quad-witching event risk is mostly past. SPX 20-day realized vol (29.7%) is above VIX by 8.7 points, so index options are cheap against recent moves, and buying index spreads is fine. SPX dealers are short gamma (flip 7,232; SPX 7,196.6), so moves can extend. QQQ dealers are long gamma (flip 661.5; walls 660 and 670), so QQQ can pin. Today's expiry removes the large 7,000 SPX strike. Single-stock IV in the window is moderate (PAYX Jan 15 34.7%, KBH 49.1%), but no report shows an edge."
+ },
+ "window": "Dec 21 – Jan 3 (core Dec 25 – Jan 1)",
+ "summary": "SPX rose 3.2% on Dec 17 to 7,196.6, and futures now give back 0.2% (Nasdaq 100 -0.5%) as MU falls 5.5% premarket after a beat-and-raise. The holiday window has only two liquid reports (PAYX and KBH, Dec 22), and this run could not get live strike quotes, so no trade passes the EV check after costs: no new ideas, LEAPS or long shots today. The best lead is the PAYX Jan 15 105 put: on model prices it needs about -9% for +200%, and past reports did that 1-2 of 18; check it with in-session quotes on Mon Dec 21. At the open, sell what is left of the MU and NKE spreads (exit rules met) and hold the QQQ 660/680 call spread; no scan trades have settled yet (12 open), so the record cannot grade the model.",
+ "ideas": [],
+ "index_spreads": [],
+ "leaps": [],
+ "long_shots": [],
+ "rejected": [
+  {
+   "ticker": "PAYX",
+   "reason": "Reports Dec 22 before the open (confirmed). The dashboard scan passes the Jan 15 115 put (EV +0.4%, size 0.2% of the sleeve), but it uses wide after-hours quotes and a spot of 112.62, while OptionCharts gives a Dec 17 close of 107.84 (ApexVol range 103-111). Do not use the scan row until it updates in session. Model check (OptionCharts Jan 15 IV 34.7%, my arithmetic): the 105 put needs -8.7% to -9.1% for +200%; past 1-day moves did it 1-2 of 18 (-8.77% Sep 2026, -9.40% Jun 2025); EV on past moves at the mid is +8% to +24% before costs, set by the IV after the report. The 110 call fails (EV -14% to +1% at the mid). No live bid/ask this run, so EV after costs is not known: re-check the 105 put on Mon Dec 21 and flag it only if EV after costs stays above 0."
+  },
+  {
+   "ticker": "KBH",
+   "reason": "Reports Dec 22 after the close (company notice). Not in the dashboard scan (the earnings feed failed). Spot 40.56; first expiry after the report is Jan 15 (IV 49.1%). Report-only implied move about 2.9% (my arithmetic from Jan 15 vs Feb 19 IV, 49.08% vs 47.86%) vs 4.0% average past 1-day move (19 reports) but only 2.2% for the last 8. Model: the 40 put needs -13.6% for +200%; past 0 of 19 (95% range 0%-17%); model market odds 14%; blended 3%. EV on past moves at the mid is only +4% (40 put) to +11% (43 call) before costs, which the spread on 1-2 dollar options can remove. Direction is down (Barclays cut Dec 10, margin guide about a point lower, lower selling prices), but no strike reaches +200% on past moves. Fail."
+  },
+  {
+   "ticker": "BHP",
+   "reason": "The Dec 22 date in the dashboard is not on the earnings calendars read this run. No past report moves. All four scan structures fail (EV -14% to -58%)."
+  },
+  {
+   "ticker": "LW",
+   "reason": "Lamb Weston set its report for Jan 7, 2027 (company notice), outside the 16-day window. One calendar shows a projected Dec 22 date."
+  },
+  {
+   "ticker": "FDX",
+   "reason": "No confirmed report in the window. One calendar shows only a projected Dec 28 date, and no company notice was found."
+  },
+  {
+   "ticker": "STZ",
+   "reason": "Reports Jan 6 after the close, 19 days out: outside the window today. It enters the window on Mon Dec 21. Same for CAG, JEF, CALM, MSM and UNF (Jan 6) and RPM (Jan 5)."
+  },
+  {
+   "ticker": "DRI",
+   "reason": "Reported today before the open (sales +6.0% to 3.29B; shares +3.2% to +8.0% premarket). Event passed. Scan structures failed (EV -22% to -69%)."
+  },
+  {
+   "ticker": "CCL",
+   "reason": "Reports today before the open. Event passed before this file; not in the dashboard scan."
+  },
+  {
+   "ticker": "MU",
+   "reason": "Reported Dec 17 after the close. Event passed (see the open review)."
+  },
+  {
+   "ticker": "NKE",
+   "reason": "Reported Dec 17 after the close. Event passed (see the open review)."
+  },
+  {
+   "ticker": "WS",
+   "reason": "Reports Dec 21 after the close. Small company with thin options; not checked further. Same for RFIL."
+  },
+  {
+   "ticker": "QQQ",
+   "reason": "No second index spread: the open QQQ 660/680 Dec 31 call spread already holds the year-end upside view, and this run got no Dec 31 strike quotes (only Jan 15 model values), so a new spread can not pass the EV check at fill prices."
+  }
+ ],
+ "open_review": [
+  {
+   "ticker": "MU",
+   "note": "830/900 Dec 18 call spread. Event passed: revenue 63.61B vs 62.16B expected, guide 68.0B vs 67.38B, but MU is 812.40 premarket (-5.5% from the 859.81 close), under the 830 long strike. The stop rule (MU opens below 845) is met: sell what is left at the open. The spread expires today; expect a near-total loss on the 20.75 entry."
+  },
+  {
+   "ticker": "NKE",
+   "note": "33/30 Dec 18 put spread. Event passed: revenue 11.02B vs 11.10B expected, EPS 0.37 vs 0.38-0.39, FY27 guide kept. NKE is 33.03 premarket (-2.9%), at the 33 long strike, so the spread has little value left. If NKE opens above 33, sell at once (stop rule); if it opens below 33, sell by midday (time rule). Expect to lose most of the 0.81 entry."
+  },
+  {
+   "ticker": "NKE",
+   "note": "29.5 Dec 18 long put. Event passed. NKE (about 33) is far above 29.5, and the rule says let it go if NKE opens above 31. It expires worthless today (-100%); do not pay commission to close it."
+  },
+  {
+   "ticker": "QQQ",
+   "note": "660/680 Dec 31 call spread. Hold. QQQ closed at 667.39 on Dec 17 and is 663.37-664.29 premarket. Tracker: +17.6% at the mid (9.64 vs 8.20 entry), about +13% at the fill value (9.27). No exit rule is met: +200% not hit, no close above 675, SPX far above the 6,882 stop, and the spread is not down 50%. Time exit: close by Dec 30. QQQ is in long dealer gamma with walls at 660 and 670, so a pin near 660-670 is likely until the walls move."
+  }
+ ],
+ "sources": [
+  "FMD dashboard data (options_scan.json, market.json, calendar.json, brief 2026-12-17, options/ideas.json)",
+  "Investing.com (MU results and after-hours move; NKE results; premarket movers, Dec 18)",
+  "StockAnalysis (MU results; PAYX and KBH price history and Sep 2026 report moves)",
+  "Benzinga (NKE results; premarket movers, Dec 18 8:18 a.m.)",
+  "Yahoo Finance / WWD (NKE results)",
+  "Unusual Whales premarket brief (Dec 18, 7:45 a.m.)",
+  "Reuters via WTBX (futures, Dec 18 5:26 a.m.)",
+  "PR Newswire and GlobeNewswire via Finviz (KB Home and Paychex report dates)",
+  "Earnings Whispers via Finviz (PAYX and KBH previews)",
+  "Defense World / MarketBeat (KBH ratings and estimates)",
+  "OptionCharts (PAYX and KBH expiries, IV and expected moves)",
+  "Options AI (PAYX and KBH past earnings moves)",
+  "ApexVol (PAYX and KBH implied moves)",
+  "NextEarningsDate and TheStreet (earnings calendars)",
+  "Finviz (Lamb Weston report date)",
+  "Massive and Options Analysis Suite (QQQ expiries and IV)"
+ ]
+}
