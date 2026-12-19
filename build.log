@@ -1,0 +1,115 @@
+[   0.2s] relay: {'configured': True, 'ok': True, 'code': 200, 'timer': False}
+[   0.2s] start probes (time left 660s)
+[  51.1s] done probes in 50.9s
+[  51.1s] start market (time left 609s)
+[  66.4s] done market in 15.3s
+[  66.4s] start rates (time left 594s)
+[  67.9s] done rates in 1.5s
+[  67.9s] start macro (time left 592s)
+[  72.2s] done macro in 4.3s
+[  72.2s] start calendar (time left 588s)
+[ 195.6s] done calendar in 123.5s
+[ 195.6s] start news (time left 464s)
+[ 196.6s] done news in 0.9s
+[ 196.6s] start briefs (time left 463s)
+[ 196.6s] done briefs in 0.0s
+[ 196.6s] start options_record (time left 463s)
+[ 196.6s] done options_record in 0.0s
+[ 196.6s] start options_files (time left 463s)
+[ 196.6s] done options_files in 0.0s
+[ 196.6s] start ideas (time left 463s)
+[ 196.6s] done ideas in 0.0s
+[ 196.6s] start alerts (time left 463s)
+[ 196.6s] done alerts in 0.0s
+{
+ "parts": {
+  "probes": {
+   "ok": true,
+   "secs": 50.9
+  },
+  "market": {
+   "ok": true,
+   "secs": 15.3
+  },
+  "rates": {
+   "ok": true,
+   "secs": 1.5
+  },
+  "macro": {
+   "ok": true,
+   "secs": 4.3
+  },
+  "calendar": {
+   "ok": true,
+   "secs": 123.5
+  },
+  "news": {
+   "ok": true,
+   "secs": 0.9
+  },
+  "briefs": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "options_record": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "options_files": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "ideas": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "alerts": {
+   "ok": true,
+   "secs": 0.0
+  }
+ },
+ "secs": 196.6,
+ "sources": {
+  "yahoo": {
+   "ok": 54,
+   "fail": 0,
+   "secs": 5.6
+  },
+  "coinbase": {
+   "ok": 2,
+   "fail": 0,
+   "secs": 0.1
+  },
+  "cboe_options": {
+   "ok": 2,
+   "fail": 0,
+   "secs": 1.4
+  },
+  "treasury": {
+   "ok": 2,
+   "fail": 0,
+   "secs": 0.5
+  },
+  "fred_api": {
+   "ok": 32,
+   "fail": 0,
+   "secs": 5.1
+  },
+  "nasdaq": {
+   "ok": 0,
+   "fail": 3,
+   "secs": 123.4,
+   "last_error": "ReadTimeout https://api.nasdaq.com/api/calendar/earnings"
+  },
+  "yahoo_rss": {
+   "ok": 2,
+   "fail": 0,
+   "secs": 0.6
+  },
+  "hackernews": {
+   "ok": 1,
+   "fail": 0,
+   "secs": 0.3
+  }
+ }
+}
