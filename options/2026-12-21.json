@@ -6,7 +6,7 @@
   "note": "VIX closed at 17.39 on Dec 18 (down 14.7%, the lowest close since Nov 4) and is 17.71-17.78 early today. The curve is in steep contango (VIX9D 14.29, VIX3M 20.29; VIX/VIX3M 0.876), so the market prices little near-term event risk, and the brief's bull trigger (VIX under 22) holds. Premium is cheaper to buy than last week. SPX 20-day realized vol (30.2%) is 12.4 points above VIX, and QQQ 20-day realized vol (43.8%) is far above its Jan 15 ATM IV (about 19-20%), so index options are cheap against recent moves. SPX and QQQ dealers are long gamma (SPX flip 7,290 vs 7,301; QQQ flip 662, call wall 680, put wall 650), so moves can be damped and QQQ can pin near 680. Single-stock IV into the Dec 22 reports is high against past moves (PAYX 30-day IV 36.1%, IV rank 93%; KBH Jan 15 IV 54.3%), so buying that premium is not cheap."
  },
  "window": "Dec 24 – Jan 6 (core Dec 28 – Jan 4); the Dec 22 reports were checked as leads",
- "summary": "SPX rose 1.5% on Dec 18 to 7,301 (+3.3% for the week), VIX closed at 17.39, and futures add about 0.4-0.5% today. No trade passes the v3 EV check after costs: PAYX and KBH (Dec 22) price report moves at or above their past moves, and the Cboe chain was not reachable, so this run used model prices; there are no new ideas, index spreads, LEAPS or long shots. The main action is in the open review: the QQQ 660/680 call spread met its take-profit rule (close above 675), so sell it today, and check that no short NKE stock is left from the expired 33/30 put spread. The scan record has no settled trades yet (12 open on 3 events), so it cannot grade the model.",
+ "summary": "SPX rose 1.5% on Dec 18 to 7,301 (+3.3% for the week), VIX closed at 17.39, and futures added about 0.4-0.5% before the open. No trade passes the v3 EV check after costs: PAYX and KBH (Dec 22) price report moves at or above their past moves, the 10:12 ET dashboard scan fails every STZ and RPM structure (EV -24% to -90%), and the Cboe file for PAYX is still frozen at Friday's values, so PAYX uses model prices. The main action is in the open review: sell the QQQ 660/680 call spread today (its take-profit rule hit), and check that no short NKE stock is left from the expired 33/30 put spread. The scan record settled its first event (DRI, 4 structures, all failed the EV check): the model's Brier score (0.0019) is better than the market's (0.0061), but one event is too few to judge, and no passed trade has settled yet.",
  "ideas": [],
  "index_spreads": [],
  "leaps": [],
@@ -14,7 +14,7 @@
  "rejected": [
   {
    "ticker": "PAYX",
-   "reason": "Reports Dec 22 before the open. Dec 18 close 109.81 (TradingKey); the scan row uses a wrong after-hours spot of 112.62, so do not use it. No live bid/ask this run (the Cboe chain was not reachable). Model on the Jan 15 expiry (the first after the report), with FrenzyCap 30-day ATM IV 36.1% and the scan's base IV 31.8%: the report-only implied move is about 4.0% vs a 3.6% average past 1-day move (18 reports, Options AI), so the report is not cheap. The 105 put (the lead from Dec 18) now needs -11.1% for +200% at fill prices; past reports 0 of 18 (95% range 0%-18%); model market odds 13%; blended 3%; EV -9% after costs even at a tight 0.10 half-spread (-28% at the scan's after-hours spread). The 110 put (EV -3%), 110/100 put spread (-9%), 105/95 put spread (-18%), 110 call (-17%), 115 call (-25%) and 110/120 call spread (-19%) also fail. Fail."
+   "reason": "Reports Dec 22 before the open. Dec 18 close 109.81 (TradingKey); the scan row uses a wrong after-hours spot of 112.62, so do not use it. No live bid/ask: the dashboard's in-session scan at 10:12 ET shows the same PAYX chain as Friday 18:50 (spot 112.62, the same bid/ask on every leg), so the Cboe file for PAYX looks frozen. On those stale numbers the Jan 15 115 put passes by a hair (EV +0.5%, size 0.2%), but it rests on a spot 2.6% above the real close. Do not use it. Model on the Jan 15 expiry (the first after the report), with FrenzyCap 30-day ATM IV 36.1% and the scan's base IV 31.8%: the report-only implied move is about 4.0% vs a 3.6% average past 1-day move (18 reports, Options AI), so the report is not cheap. The 105 put (the lead from Dec 18) now needs -11.1% for +200% at fill prices; past reports 0 of 18 (95% range 0%-18%); model market odds 13%; blended 3%; EV -9% after costs even at a tight 0.10 half-spread (-28% at the scan's after-hours spread). The 110 put (EV -3%), 110/100 put spread (-9%), 105/95 put spread (-18%), 110 call (-17%), 115 call (-25%) and 110/120 call spread (-19%) also fail. Fail."
   },
   {
    "ticker": "PAYX",
@@ -26,11 +26,11 @@
   },
   {
    "ticker": "BHP",
-   "reason": "The Dec 22 date in the dashboard is not on the earnings calendars read this run, and the scan has no past report moves. All four scan structures fail (EV -14% to -58%)."
+   "reason": "The Dec 22 date in the dashboard is not on the earnings calendars read this run, and the scan has no past report moves. The 10:12 ET scan shows the same BHP chain as Friday 18:50, so the quotes look frozen. All four scan structures fail (EV -14% to -58%)."
   },
   {
    "ticker": "STZ",
-   "reason": "Reports Jan 6 after the close (company notice), 16 days out. Options price ±6.8% (Earnings Watcher, full straddle) vs a ±4.0% average close-to-close move (17 reports; range -17.1% to +8.5%). No strike chain this run, so no report-only move or EV. It enters the core window on Dec 23: check it then with live quotes."
+   "reason": "Reports Jan 6 after the close (company notice), 16 days out. Dashboard scan at 10:12 ET (Cboe quotes): spot 142.01; Jan 15 expiry; report-only implied move 5.9% (full straddle 10.9%) vs a ±4.0% average close-to-close move (17 reports, Earnings Watcher). The scan has no past moves for STZ (the Nasdaq feed failed), so it uses market odds only. All four structures fail: 140 call (needs +20.8% for +200%; market odds 7%; EV -24%), 140/150 call spread (EV -55%), 140 put (needs -17.1%; market odds 3%; EV -24%), 140/135 put spread (EV -56%). The report is priced above past moves. Check again on Dec 23 when it enters the core window."
   },
   {
    "ticker": "JEF",
@@ -38,7 +38,7 @@
   },
   {
    "ticker": "RPM",
-   "reason": "Reports Jan 5 before the open (dashboard calendar), 15 days out. No strike chain this run, and the options are thin. Not checked further. Same for CAG, CALM, MSM and UNF (Jan 6 dates from the last run, not confirmed this run)."
+   "reason": "Reports Jan 5 before the open, 15 days out. Dashboard scan at 10:12 ET: spot 104.80; Jan 15 report-only implied move 4.9%; no past moves in the scan. The quotes are wide (round-trip cost 50%-66% of the mid on single options, more than 200% on spreads). All four structures fail (EV -36% to -90%). CAG, CALM, MSM and UNF (Jan 6 dates from the last run) are not in the scan and were not checked."
   },
   {
    "ticker": "QQQ",
