@@ -203,6 +203,8 @@ def earnings_events(start: date, days: int, mcaps: dict, settings: dict, prev_ro
         if x.get("fq"):
             ev["fq"] = x["fq"]
         out.append(ev)
+    if not out and not mcaps:
+        return None, None       # no company sizes, so the filter removed everything: keep the last list
     return out, source
 
 

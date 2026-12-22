@@ -202,6 +202,9 @@ def main():
     if due("calendar", 1) or prev["calendar"] is None:
         live = due("calendar_live", 12) or prev["calendar"] is None
         earn = due("earnings", 6) or prev["calendar"] is None
+        if earn and not caps:
+            # Finnhub sends no company sizes, and breadth (which has them) does not run each time: get them from Sift
+            caps = {k: v for k, v in breadth.universe(settings)[1].items() if v}
         c = run("calendar", lambda: calendar_build.build(prev["calendar"], now.date(), settings, caps, live, earn))
         if c:
             new["calendar"] = c
