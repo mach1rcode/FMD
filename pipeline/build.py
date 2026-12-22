@@ -262,7 +262,7 @@ def main():
     price_now = (trading and 9 * 60 + 45 <= hm <= 16 * 60 + 30 and due("ideas_prices", 1)) or \
         (trading and hm >= 16 * 60 + 35 and age_h("ideas_prices") > 0.5 and
          datetime.fromtimestamp(fetched.get("ideas_prices", 0), src.ET).hour < 16) or "options" in force
-    tr = run("ideas", lambda: options.track([x["date"] for x in oidx[0]], ideas, now.date(), price_now))
+    tr = run("ideas", lambda: options.track([x["date"] for x in oidx[0]], ideas, now.date(), price_now, breadth_hist()))
     if tr is not None:
         if price_now:
             fetched["ideas_prices"] = time.time()

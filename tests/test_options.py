@@ -184,6 +184,39 @@ def test_tracker():
     check("tracker: spread Greeks", 0 < x["greeks"]["delta"] < 0.5 and x["greeks"]["vega"] != 0, f"{x['greeks']}")
 
 
+def test_limit_and_expiry():
+    spot, e = 100.0, TODAY + timedelta(days=20)
+    ch = chain(spot, [e], lambda x: 0.4, 5.0, spread=0.05, lo=0.8, hi=1.2)
+    legs = [{"action": "buy", "type": "C", "strike": 100, "expiry": e.isoformat(), "qty": 1}]
+    mk = lambda i, note: {"id": i, "ticker": "TST", "status": "open", "entry": None, "marks": [], "legs": legs, "entry_note": note}
+    ideas = {"hi": mk("hi", "Debit about 0.40. Pay no more than 0.50."), "ok": mk("ok", "Pay no more than $90.00."), "no": mk("no", "Enter late.")}
+    old = src.cboe_options, src.yahoo_daily
+    src.cboe_options, src.yahoo_daily = (lambda s: ch), (lambda *a: ([], {}))
+    try:
+        op.track([], ideas, TODAY, True)
+        check("limit: a price above the limit does not enter", ideas["hi"]["entry"] is None and ideas["hi"]["status"] == "open", ideas["hi"].get("note", ""))
+        check("limit: a price below the limit enters", ideas["ok"]["entry"] and ideas["no"]["entry"])
+        op.track([], ideas, TODAY + timedelta(days=1), True)
+        check("limit: skipped on the next day", ideas["hi"]["status"] == "skipped" and ideas["hi"].get("ret") is None)
+        # records from before this check (Dec 17, 2026)
+        put = [{"action": "buy", "type": "P", "strike": 33, "expiry": "2026-12-18", "qty": 1},
+               {"action": "sell", "type": "P", "strike": 30, "expiry": "2026-12-18", "qty": 1}]
+        rec = {"nke": {"id": "nke", "ticker": "NKE", "status": "closed", "closed": "2026-12-21", "entry": 0.81, "value": 1.34, "ret": 0.654,
+                       "entry_note": "Pay no more than 1.00.", "legs": put, "marks": [["2026-12-17", 0.66], ["2026-12-18", 1.22], ["2026-12-21", 1.34]]},
+               "mu": {"id": "mu", "ticker": "MU", "status": "closed", "entry": 20.75, "ret": -1.0, "entry_note": "Pay no more than 18.00.",
+                      "legs": put, "marks": []}}
+        bh = {"NKE": {"d": ["2026-12-17", "2026-12-18", "2026-12-21"], "c": [34.01, 31.75, 32.365]}}
+        op.track([], rec, date(2026, 12, 22), False, bh)
+        check("expiry: settled at the close on the expiry day", rec["nke"]["value"] == 1.25 and rec["nke"]["ret"] == 0.543, f"{rec['nke']['value']} {rec['nke']['ret']}")
+        check("limit: old entry above the limit is skipped", rec["mu"]["status"] == "skipped" and rec["mu"]["ret"] is None)
+        rec["nke"].pop("settled_at")
+        rec["nke"]["value"] = 9
+        op.track([], rec, date(2026, 12, 22), False, {})
+        check("expiry: no close found, so no change", rec["nke"]["value"] == 9)
+    finally:
+        src.cboe_options, src.yahoo_daily = old
+
+
 if __name__ == "__main__":
     src.time_left = lambda: 999
     test_market_dist()
@@ -192,4 +225,5 @@ if __name__ == "__main__":
     test_kelly_and_wilson()
     test_paper(test_event_move_and_scan())
     test_tracker()
+    test_limit_and_expiry()
     print("all option checks passed")
