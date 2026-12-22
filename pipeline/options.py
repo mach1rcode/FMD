@@ -295,6 +295,11 @@ def realized_vol(closes, n=30):
 
 # ------------------------------------------------------------------ history of earnings moves
 def past_report_dates(sym: str):
+    """Past report dates: SEC filings first, then Nasdaq (which often refuses the data job)."""
+    return src.sec_report_dates(sym) or nasdaq_report_dates(sym)
+
+
+def nasdaq_report_dates(sym: str):
     r = src.get(f"https://api.nasdaq.com/api/company/{sym}/earnings-surprise", "nasdaq",
                 headers={"Accept": "application/json, text/plain, */*", "Origin": "https://www.nasdaq.com",
                          "Referer": "https://www.nasdaq.com/"}, tries=1, timeout=(5, 15))
@@ -450,7 +455,9 @@ def scan_one(ev, today, hol, bhist, store, cf=None):
     known = store.setdefault(sym, [])
     dates = {date.fromisoformat(x) for x in known}
     dates |= set(past_report_dates(sym))
-    dates = {x for x in dates if x < today}
+    # two sources can give one report on two near dates: count it once
+    dates = sorted(x for x in dates if x < today)
+    dates = {x for i, x in enumerate(dates) if i == 0 or (x - dates[i - 1]).days > 10}
     store[sym] = sorted({x.isoformat() for x in dates})[-12:]
     hist = event_moves(closes, sorted(dates))[-8:]
     mv = [x["move"] for x in hist]

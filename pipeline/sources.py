@@ -490,6 +490,38 @@ def nasdaq_earnings(day: date):
     return out
 
 
+CONTACT = {"email": ""}               # set by build.py; SEC asks for a contact in every request
+_CIK: dict[str, int] = {}
+
+
+def sec_report_dates(sym: str):
+    """Past earnings report dates from SEC 8-K filings (item 2.02, results of operations), newest 12."""
+    if not CONTACT["email"]:
+        return []
+    h = {"User-Agent": f"FMD market dashboard {CONTACT['email']}"}
+    try:
+        if not _CIK:
+            r = get("https://www.sec.gov/files/company_tickers.json", "sec", headers=h, tries=2, timeout=(6, 30))
+            if not r:
+                return []
+            for x in r.json().values():
+                _CIK.setdefault(str(x["ticker"]).upper().replace("-", "."), int(x["cik_str"]))
+        cik = _CIK.get(sym.upper().replace("-", "."))
+        if not cik:
+            return []
+        time.sleep(0.15)                  # SEC allows 10 requests a second
+        r = get(f"https://data.sec.gov/submissions/CIK{cik:010d}.json", "sec", headers=h, tries=2, timeout=(6, 30))
+        rec = ((r.json().get("filings") or {}).get("recent") or {}) if r else {}
+        days = sorted({date.fromisoformat(d) for f, d, i in zip(rec.get("form") or [], rec.get("filingDate") or [], rec.get("items") or [])
+                       if f == "8-K" and "2.02" in (i or "")})
+    except (ValueError, KeyError, TypeError, AttributeError):
+        note("sec", False, f"bad data {sym}")
+        return []
+    # an early (pre-announced) result is followed by the full report within weeks: keep the full report
+    keep = [d for i, d in enumerate(days) if i + 1 == len(days) or (days[i + 1] - d).days > 45]
+    return keep[-12:]
+
+
 def finnhub_earnings(start: date, end: date):
     key = os.environ.get("FINNHUB_API_KEY", "").strip()
     if not key:

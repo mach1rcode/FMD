@@ -77,6 +77,7 @@ def main():
     src.PROXY["url"] = os.environ.get("PRICE_PROXY_URL", "").strip() or settings.get("price_proxy", "")
     src.RELAY["url"] = os.environ.get("RELAY_URL", "").strip() or settings.get("relay", "")
     src.RELAY["key"] = os.environ.get("RELAY_KEY", "").strip()
+    src.CONTACT["email"] = settings.get("contact_email", "")
     fetched = state.setdefault("fetched", {})
     report = {"started": now.isoformat(), "parts": {}}
     report["relay"] = src.relay_check()
@@ -201,6 +202,9 @@ def main():
     if due("calendar", 1) or prev["calendar"] is None:
         live = due("calendar_live", 12) or prev["calendar"] is None
         earn = due("earnings", 6) or prev["calendar"] is None
+        if earn and not caps:
+            # Finnhub sends no company sizes, and breadth (which has them) does not run each time: get them from Sift
+            caps = {k: v for k, v in breadth.universe(settings)[1].items() if v}
         c = run("calendar", lambda: calendar_build.build(prev["calendar"], now.date(), settings, caps, live, earn))
         if c:
             new["calendar"] = c

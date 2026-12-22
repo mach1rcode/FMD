@@ -27,4 +27,13 @@ html = (ROOT / "briefs" / "2026-12-16.html").read_text()
 b = briefs.parse_html(html, "2026-12-16")
 assert b["regime"]["score"] == -9 and len(b["top3"]) == 3 and b["levels"]["SPX"]["support"][0] == 6882
 assert {"side": "bear", "asset": "SPX", "op": "<", "level": 6882.0} in b["triggers"]
+# earnings from Finnhub have no company size: use the Sift sizes, and never replace the list when there are none
+old = cb.src.finnhub_earnings
+cb.src.finnhub_earnings = lambda a, b: [{"date": "2027-01-06", "symbol": s, "when": "bmo", "mcap": None} for s in ("STZ", "TINY")]
+try:
+    got, source = cb.earnings_events(date(2026, 12, 22), 21, {"STZ": 25e9, "TINY": 1e9}, {}, [])
+    assert [e["symbol"] for e in got] == ["STZ"] and source == "Finnhub"
+    assert cb.earnings_events(date(2026, 12, 22), 21, {}, {}, []) == (None, None)
+finally:
+    cb.src.finnhub_earnings = old
 print("calendar ok")
