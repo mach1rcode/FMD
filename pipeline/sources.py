@@ -28,7 +28,7 @@ BREAKER: dict[str, int] = {}        # consecutive hard failures per source
 MAX_CONSEC = {"yahoo": 6, "cboe": 6, "fred": 2, "cboe_options": 4, "pdg_proxy": 12, "nasdaq_hist": 8}
 DEADLINE = {"t": None}               # set by build.py; no new requests after this time
 RELAY = {"url": "", "key": "", "ok": False}   # FMD Cloudflare relay (worker/fmd-relay.js)
-RELAY_FIRST = {"yahoo", "cboe", "cboe_options", "fred", "yahoo_rss", "bls"}  # sites that refuse GitHub's servers
+RELAY_FIRST = {"yahoo", "cboe", "cboe_options", "fred", "yahoo_rss", "bls", "nasdaq"}  # sites that refuse GitHub's servers
 
 
 def relay_check():

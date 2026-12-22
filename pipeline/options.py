@@ -759,7 +759,47 @@ def idea_id(day, i):
     return f"{day}:{i.get('ticker', '')}:{legs}"
 
 
-def track(index_days, ideas_log: dict, today, need_prices: bool):
+def entry_limit(x):
+    """The highest price the idea allows ("pay no more than 6.00" in the entry text), or None."""
+    m = re.search(r"no more than\s*(?:about\s*)?\$?\s*(\d+(?:\.\d+)?|\.\d+)", x.get("entry_note") or "", re.I)
+    return float(m.group(1)) if m else None
+
+
+def _skip(x, today, lim, seen):
+    """The price was above the limit: the idea was not entered, so it has no return."""
+    x.update({"status": "skipped", "closed": today.isoformat(), "limit": lim, "entry": None, "entry_fill": None,
+              "ret": None, "ret_fill": None, "best": None, "greeks": None,
+              "note": f"Not entered: the price ({seen:.2f}) was above the limit ({lim:.2f})"})
+
+
+def expiry_value(x, close_on):
+    """Value of an expired idea: each leg at the close on its own expiry day. None if a close is missing."""
+    val = 0.0
+    for l in x["legs"]:
+        s = close_on(x["ticker"], l["expiry"])
+        if not s:
+            return None
+        k = float(l["strike"])
+        v = max(0.0, s - k) if l["type"] == "C" else max(0.0, k - s)
+        val += (1 if l.get("action", "buy") == "buy" else -1) * v * float(l.get("qty", 1))
+    return round(val, 2)
+
+
+def _settle(x, today, val, spot):
+    exp = max(l["expiry"] for l in x["legs"])
+    x["value"] = x["value_fill"] = val
+    x["spot"] = spot
+    x["ret"] = round(val / x["entry"] - 1, 3) if x.get("entry") else None
+    x["ret_fill"] = round(val / x["entry_fill"] - 1, 3) if (x.get("entry_fill") or 0) > 0 else None
+    marks = [m for m in (x.get("marks") or []) if m[0] < exp]
+    x["marks"] = (marks + [[exp, val]])[-40:]
+    if x.get("entry"):
+        x["best"] = round(max(m[1] for m in x["marks"]) / x["entry"] - 1, 3)
+    x["greeks"] = None
+    x.update({"status": "closed", "closed": x.get("closed") or today.isoformat(), "settled_at": exp})
+
+
+def track(index_days, ideas_log: dict, today, need_prices: bool, bhist=None):
     """Add new ideas from the option search files; price open ideas from the Cboe chain.
     Values at the mid, and at fill prices (entry at the ask/bid, exit at the bid/ask). Greeks per idea."""
     odir = ROOT / "options"
@@ -781,6 +821,31 @@ def track(index_days, ideas_log: dict, today, need_prices: bool):
                 for k in ("p_200", "p_mkt", "size", "rules"):   # numbers from the option search, when it writes them
                     if i.get(k) is not None:
                         ideas_log[iid][k] = i[k]
+    closes = {}
+
+    def close_on(sym, day):
+        h = (bhist or {}).get(sym)
+        if h and day in h["d"]:
+            return h["c"][h["d"].index(day)]
+        if sym not in closes:
+            y = {"SPX": "^GSPC", "NDX": "^NDX", "RUT": "^RUT", "VIX": "^VIX"}.get(sym, sym.replace(".", "-"))
+            closes[sym] = dict(src.yahoo_daily(y, "3mo")[0] or []) if src.time_left() > 30 else {}
+        return closes[sym].get(day)
+
+    for x in ideas_log.values():
+        lim = entry_limit(x)
+        # ideas from before the limit check: the first price was above the limit, so the rule did not allow the trade
+        if "limit" not in x and x.get("entry") is not None:
+            x["limit"] = lim
+            paid = x.get("entry_fill") or x["entry"]
+            if lim is not None and paid > lim + 1e-9:
+                _skip(x, today, lim, paid)
+        # expired: settle at the close on the expiry day, not at a later price
+        if x["status"] in ("open", "closed") and x.get("entry") is not None and not x.get("settled_at") \
+                and max(l["expiry"] for l in x["legs"]) < today.isoformat():
+            v = expiry_value(x, close_on)
+            if v is not None:
+                _settle(x, today, v, close_on(x["ticker"], max(l["expiry"] for l in x["legs"])))
     if not need_prices:
         return ideas_log
     open_ideas = [x for x in ideas_log.values() if x["status"] == "open"]
@@ -826,6 +891,22 @@ def track(index_days, ideas_log: dict, today, need_prices: bool):
             continue
         val = round(val, 2)
         if x["entry"] is None:
+            # enter only at or below the limit, on the first day that has a price; after that the idea is skipped
+            lim = entry_limit(x)
+            x["limit"] = lim
+            paid = ent_f if ent_f > 0 else val
+            if lim is not None and paid > lim + 1e-9:
+                if x.setdefault("quoted", today.isoformat()) < today.isoformat() or last_exp <= today.isoformat():
+                    _skip(x, today, lim, paid)
+                else:
+                    x["note"] = f"Waiting: the price ({paid:.2f}) is above the limit ({lim:.2f})"
+                continue
+            if x.get("quoted", today.isoformat()) < today.isoformat():
+                _skip(x, today, lim, paid) if lim is not None else None
+                if x["status"] == "skipped":
+                    x["note"] = f"Not entered: the price stayed above the limit ({lim:.2f}) on the entry day"
+                    continue
+            x.pop("note", None)
             x["entry"] = val
             x["entry_fill"] = round(ent_f, 2)
             x["entry_spot"] = spot
