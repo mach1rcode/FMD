@@ -61,7 +61,8 @@ The Calendar tab also has a calendar feed (`calendar.ics`) for the iPhone Calend
 | Yield curve | U.S. Treasury daily par yield curve (FRED as backup) | Every 2 hours |
 | Fed and macro | FRED | Every 6 hours, and every run from 8:25 to 11:30am ET (release window) |
 | Calendar | Seed file of official dates (`config/calendar_seed.json`); live BLS calendar, Fed FOMC page and TreasuryDirect auctions when they answer; rules for expiries, claims and ISM | Hourly; live sources twice a day |
-| Earnings | Nasdaq earnings calendar (Finnhub if `FINNHUB_API_KEY` is set) | Every 6 hours |
+| Earnings | Finnhub if `FINNHUB_API_KEY` is set, else the Nasdaq earnings calendar (Nasdaq refuses the data job since December 2026) | Every 6 hours |
+| Past report dates (option scan) | SEC 8-K filings, item 2.02; Nasdaq if there are none | At each scan |
 | Breadth | Daily closes of S&P 500 members (member list, sectors and market caps from Sift) | Once a day after the close |
 | News | Yahoo Finance RSS, Hacker News (Algolia API) | Every run |
 | Brief | `briefs/YYYY-MM-DD.html` and `.json`, written by the 7:04am "Daily Market Structure Brief" task | When a brief arrives |

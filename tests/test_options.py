@@ -217,6 +217,24 @@ def test_limit_and_expiry():
         src.cboe_options, src.yahoo_daily = old
 
 
+def test_sec_dates():
+    class R:
+        def __init__(self, j): self.j = j
+        def json(self): return self.j
+    sub = {"filings": {"recent": {"form": ["8-K", "10-Q", "8-K", "8-K", "8-K"], "items": ["2.02,9.01", "", "5.02", "2.02", "2.02,7.01"],
+                                  "filingDate": ["2026-10-07", "2026-10-08", "2026-09-01", "2026-07-01", "2026-06-10"]}}}
+    old = src.get, dict(src.CONTACT)
+    src.CONTACT["email"] = "a@b.c"
+    src.get = lambda url, s, **k: R({"0": {"cik_str": 16918, "ticker": "TST-A"}}) if "tickers" in url else R(sub)
+    try:
+        got = [d.isoformat() for d in src.sec_report_dates("TST.A")]
+        check("SEC report dates: 8-K item 2.02 only, early result dropped", got == ["2026-07-01", "2026-10-07"], f"{got}")
+        check("SEC report dates: unknown ticker", src.sec_report_dates("NOPE") == [])
+    finally:
+        src.get = old[0]
+        src.CONTACT.update(old[1])
+
+
 if __name__ == "__main__":
     src.time_left = lambda: 999
     test_market_dist()
@@ -226,4 +244,5 @@ if __name__ == "__main__":
     test_paper(test_event_move_and_scan())
     test_tracker()
     test_limit_and_expiry()
+    test_sec_dates()
     print("all option checks passed")

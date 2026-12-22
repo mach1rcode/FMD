@@ -77,6 +77,7 @@ def main():
     src.PROXY["url"] = os.environ.get("PRICE_PROXY_URL", "").strip() or settings.get("price_proxy", "")
     src.RELAY["url"] = os.environ.get("RELAY_URL", "").strip() or settings.get("relay", "")
     src.RELAY["key"] = os.environ.get("RELAY_KEY", "").strip()
+    src.CONTACT["email"] = settings.get("contact_email", "")
     fetched = state.setdefault("fetched", {})
     report = {"started": now.isoformat(), "parts": {}}
     report["relay"] = src.relay_check()
