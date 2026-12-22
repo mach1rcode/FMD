@@ -1,0 +1,349 @@
+{
+ "date": "2026-12-22",
+ "asof": "Data as of the Mon, Dec 21, 2026 close; futures as of ~4:45–5:30 a.m. ET, Tue, Dec 22. Full session today (not a half-day). Next half-day: Thu Dec 24 (1:00 p.m.). Market closed Fri Dec 25.",
+ "regime": {
+  "label": "Relief rally meets a chip shock – low volatility, two-way",
+  "text": "SPX rose 0.66% to 7,349.16, a fourth gain, and closed 0.4% under its 200-day (7,377). VIX fell to 17.00. Overnight, the chip export bill (House 331-0) hits semis: SOXX −3.9% and NQ −1.0% pre-market, ES only −0.3%. The tape rotates; the index holds.",
+  "score": 2.0,
+  "prior": 1.0
+ },
+ "top3": [
+  {
+   "head": "Chip export curbs go to the President.",
+   "text": "The House passed S.6088 331-0 after the close. China says it will take countermeasures. Pre-market: NVDA −4.3%, AMD −4.7%, AVGO −3.5%, MU −3.5%, SOXX −3.9% (Reuters, 4:43 a.m.). MSCI Asia semis −3.2%."
+  },
+  {
+   "head": "SPX opens between the 7,312 zero-gamma line and the 200-day.",
+   "text": "Implied open ~7,327 (my arithmetic). InsiderFinance shows net GEX +$37bn with a 7,350 call wall; SpotGamma shows dealer gamma at −$6.2bn, a two-year low. The models disagree: treat 7,312 as the line."
+  },
+  {
+   "head": "10-year above 5% before Wednesday's PCE.",
+   "text": "10y 5.02% (+4bp), 2y 4.86%. Jan 27 hike odds 85% (CME FedWatch, as reported). CB Confidence at 10:00 a.m. today."
+  }
+ ],
+ "snapshot": [
+  {
+   "asset": "S&P 500",
+   "close": "7,349.16 (+0.66%)",
+   "support": "7,312 / 7,250 / 7,153",
+   "resistance": "7,377 / 7,448"
+  },
+  {
+   "asset": "Nasdaq 100",
+   "close": "~27,899 (+0.26%)*",
+   "support": "27,406 / 26,745",
+   "resistance": "28,102 / 28,281"
+  },
+  {
+   "asset": "SOXX",
+   "close": "Mon close not found; SOX −0.67%; pre-mkt −3.9%",
+   "support": "143.20 / 141.65",
+   "resistance": "151.17 / 162.40"
+  },
+  {
+   "asset": "Gold (spot)",
+   "close": "3,618.68 (−1.0%); 3,596 a.m.",
+   "support": "3,576 / 3,515",
+   "resistance": "3,628 / 3,662"
+  },
+  {
+   "asset": "VIX",
+   "close": "17.00 (−2.24%)",
+   "support": "16.85",
+   "resistance": "17.94 / 20.00"
+  },
+  {
+   "asset": "10-yr yield",
+   "close": "5.02% (+4bp)",
+   "support": "4.98% / 4.90%",
+   "resistance": "5.10%"
+  },
+  {
+   "asset": "DXY",
+   "close": "106.21 (−0.22%)",
+   "support": "104.44",
+   "resistance": "106.43 / 106.65"
+  },
+  {
+   "asset": "HY OAS",
+   "close": "365bp (Dec 18, FRED; −6bp)",
+   "support": "351bp",
+   "resistance": "389 / 400bp"
+  }
+ ],
+ "levels": {
+  "SPX": {
+   "support": [
+    7312.0,
+    7250.0,
+    7153.0
+   ],
+   "resistance": [
+    7377.0,
+    7448.0
+   ]
+  },
+  "NDX": {
+   "support": [
+    27406.0,
+    26745.0
+   ],
+   "resistance": [
+    28102.0,
+    28281.0
+   ]
+  },
+  "SOXX": {
+   "support": [
+    143.2,
+    141.65
+   ],
+   "resistance": [
+    151.17,
+    162.4
+   ]
+  },
+  "GOLD": {
+   "support": [
+    3576.0,
+    3515.0
+   ],
+   "resistance": [
+    3628.0,
+    3662.0
+   ]
+  },
+  "VIX": {
+   "support": [
+    16.85
+   ],
+   "resistance": [
+    17.94,
+    20.0
+   ]
+  },
+  "TNX": {
+   "support": [
+    4.98,
+    4.9
+   ],
+   "resistance": [
+    5.1
+   ]
+  },
+  "DXY": {
+   "support": [
+    104.44
+   ],
+   "resistance": [
+    106.43,
+    106.65
+   ]
+  },
+  "HY": {
+   "support": [
+    351.0
+   ],
+   "resistance": [
+    389.0,
+    400.0
+   ]
+  }
+ },
+ "expected_move": "VIX 17.00 / 15.87 = ±1.07% ≈ ±78 pts from a ~7,327 implied open (cash close × ES −0.3%) → 7,249–7,406 (my arithmetic). Weekly straddle: not found. *NDX level = Dec 18 close 27,826.76 × 1.0026 (my arithmetic).",
+ "scorecard": [
+  {
+   "indicator": "Price trend",
+   "reading": "−0.4% vs 200d (7,377); −1.3% vs 50d (7,448); −6.0% from record",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Momentum",
+   "reading": "4-day win streak; best 4-day run since Apr 2025",
+   "signal": "Bullish",
+   "watch": false
+  },
+  {
+   "indicator": "Breadth",
+   "reading": "NYSE 1,735/968; 67% up vol; McC Osc +98 (from +61)",
+   "signal": "Bullish",
+   "watch": false
+  },
+  {
+   "indicator": "Dealer gamma",
+   "reading": "SPX 0.5% above 7,312 zero-gamma; providers split on sign",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "Put/call",
+   "reading": "Total 0.76, equity 0.57, index 0.87",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "VIX level",
+   "reading": "17.00, 4th daily fall; below 50d avg 21.37",
+   "signal": "Bullish",
+   "watch": false
+  },
+  {
+   "indicator": "VIX curve",
+   "reading": "Jan VX 19.20 vs spot 17.00: contango",
+   "signal": "Bullish",
+   "watch": false
+  },
+  {
+   "indicator": "Systematic",
+   "reading": "GS: CTAs buy $2.75bn US stocks this week, $16.5bn in 1 mo",
+   "signal": "Bullish",
+   "watch": false
+  },
+  {
+   "indicator": "Credit",
+   "reading": "HY 365bp (Dec 18), from 371bp",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "Rates/Fed",
+   "reading": "10y 5.02%; Jan hike 85%",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Dollar",
+   "reading": "DXY 106.21 near 21-month high; USD/JPY 161.73",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Sentiment",
+   "reading": "CNN F&G 40 (Fear), from 38; AAII −1.0 (Dec 16)",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "NYSE Adv 10-WMA washout watch",
+   "reading": "~1,309 est. (wk Dec 18); wk Dec 25 not complete",
+   "signal": "Above 1,300 – no signal",
+   "watch": true
+  },
+  {
+   "indicator": "Zweig thrust watch",
+   "reading": "10d vol ratio 1.04; 10d A/D 0.97; last 9-to-1 up: none since Nov 16",
+   "signal": "No thrust",
+   "watch": true
+  },
+  {
+   "indicator": "Margin Debt 15-mo ROC (NDR)",
+   "reading": "28.4% (Nov); S&P −4.0% since Sep 30",
+   "signal": "SELL (Sep 30)",
+   "watch": true
+  }
+ ],
+ "changes": [
+  "SPX 7,301.33 → 7,349.16. It cleared 7,305 but did not close above the 7,377 bull trigger.",
+  "VIX 17.39 → 17.00; still above the 16.5 bull trigger. Curve stays in contango.",
+  "McClellan Osc +61 → +98; Summation −536 → −438. HY OAS 371 → 365bp (Dec 18).",
+  "10y 4.98% → 5.02%: the 10y >5.00% bear condition now reads true at the close.",
+  "Score +1 → +2: systematic flow moves to Bullish (new GS CTA estimate)."
+ ],
+ "prior_read": {
+  "grade": "open",
+  "text": "the base case (chop 7,250–7,415) holds: SPX closed 7,349. No bull trigger closed (7,377, VIX <16.5). One bear condition fired (10y >5.00%), but price did not confirm. The 5-day window runs to Dec 28."
+ },
+ "scenarios": [
+  {
+   "name": "Base",
+   "prob": 50,
+   "text": "chop 7,250–7,400; chips weak, megacaps and cyclicals hold the index; PCE Wed sets the close. Confirm: VIX 16–19, 7,312 holds on closes"
+  },
+  {
+   "name": "Bull",
+   "prob": 25,
+   "text": "soft core PCE (≤0.2%) and CTA buying lift SPX over 7,377, then 7,448. Confirm: VIX <16.5, 10y back under 4.98%"
+  },
+  {
+   "name": "Bear",
+   "prob": 25,
+   "text": "chip selloff spreads plus hot PCE; lose 7,312, then 7,250 and 7,153. Confirm: VIX >20, 10y >5.10%, HY >400bp"
+  }
+ ],
+ "trigger_text": {
+  "bullish": "SPX close >7,377 (200d), then 7,448 (50d); VIX <16.5; SOXX >151.17.",
+  "bearish": "SPX close <7,312 (zero gamma), then 7,250; VIX >20 or VIX/VIX3M >1; 10y >5.10%; HY OAS >400bp; gold <3,576."
+ },
+ "triggers": [
+  {
+   "side": "bull",
+   "asset": "SPX",
+   "op": ">",
+   "level": 7377.0
+  },
+  {
+   "side": "bull",
+   "asset": "VIX",
+   "op": "<",
+   "level": 16.5
+  },
+  {
+   "side": "bull",
+   "asset": "SOXX",
+   "op": ">",
+   "level": 151.17
+  },
+  {
+   "side": "bear",
+   "asset": "SPX",
+   "op": "<",
+   "level": 7312.0
+  },
+  {
+   "side": "bear",
+   "asset": "VIX",
+   "op": ">",
+   "level": 20.0
+  },
+  {
+   "side": "bear",
+   "asset": "VIXR",
+   "op": ">",
+   "level": 1.0
+  },
+  {
+   "side": "bear",
+   "asset": "HY",
+   "op": ">",
+   "level": 400.0
+  },
+  {
+   "side": "bear",
+   "asset": "GOLD",
+   "op": "<",
+   "level": 3576.0
+  },
+  {
+   "side": "bear",
+   "asset": "TNX",
+   "op": ">",
+   "level": 5.1
+  }
+ ],
+ "calendar": [
+  "Tue 12/22 – CB Confidence, Richmond Fed (10:00); PAYX, KBH.",
+  "Wed 12/23 – Nov PCE (core est. 0.2% m/m), Q3 GDP 3rd (4.3% est.), durable goods, new home sales; jobless claims Wed or Thu (sources differ).",
+  "Thu 12/24 – NYSE closes 1:00 p.m.; H.4.1.",
+  "Fri 12/25 – closed.",
+  "Thu 12/31 – NDR 3-mo milestone.",
+  "Fri 1/1 – closed.",
+  "Fri 1/8 – Dec jobs.",
+  "Fri 1/15 – OPEX.",
+  "Wed 1/20 – VIX expiry.",
+  "Jan 26–27 – FOMC.",
+  "~3rd week Jan – FINRA Dec margin data. Options-implied PCE move: not found. Gamma figures are model estimates and providers differ. Sources: Cboe, InsiderFinance, SpotGamma, Reuters (via Yahoo/Investing.com), Bloomberg (via swissinfo), Yahoo Finance, The Wall Street Republic, Babypips, Investing.com, U.S. Treasury, FRED (ICE BofA HY OAS), CME FedWatch (as reported), Goldman Sachs (via Chip Dispatch, Longbridge), FinanceFeeds, investingLive, Invezz, investorideas, FinancialMarkets.com, ceoeconomy, Barchart (Citadel seasonality), McClellan Financial and Dow Jones Market Diaries (NYSE breadth/volume), FINRA (margin data), Ned Davis Research (margin signal stats), Finom Group on X (10-WMA anchor and claim), The Options Nomad on X (thrust watch idea). Zweig data log (adv / dec / adv vol / decl vol, 000s): Dec 8: 1,141 / 1,543 / 2,008,256 / 2,883,759; Dec 9: 1,645 / 1,069 / 3,222,915 / 2,107,197; Dec 10: 407 / 2,325 / 724,003 / 4,690,379; Dec 11: 1,381 / 1,305 / 2,993,450 / 3,369,609; Dec 14: 1,002 / 1,715 / 1,923,682 / 3,570,701; Dec 15: 605 / 2,098 / 1,219,813 / 4,468,741; Dec 16 (McC): 1,343 / 1,346 / 3,031,146 / 2,988,888; Dec 17 (McC): 2,099 / 586 / 4,953,860 / 879,281; Dec 18 (McC): 1,908 / 782 / 6,521,918 / 2,233,278; Dec 21 (McC): 1,735 / 968 / 3,462,000 / 1,702,012. 10-WMA log: wk Dec 11 ~1,283.8; wk Dec 18 ~1,309.0 (est); next drop-out ~1,050 (Oct 16). ZBT EMA: Dec 18 ~0.527, Dec 21 ~0.548 (est). Margin debt: Nov 2026 FINRA 1,360,714. Dashboard: https://mach1rcode.github.io/FMD/#brief — R. Tuesday, December 22, 2026",
+  "For internal research purposes only. Not a recommendation."
+ ],
+ "title": "Market Structure Brief — Tue, Dec 22, 2026 Pre-Market"
+}

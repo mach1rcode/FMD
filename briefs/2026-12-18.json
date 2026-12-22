@@ -1,0 +1,356 @@
+{
+ "date": "2026-12-18",
+ "asof": "Data as of the Thu, Dec 17, 2026 close; futures as of ~5:30–6:50 a.m. ET, Fri, Dec 18. Full session (not a half-day). Quad witching today. Next half-day: Thu Dec 24 (1:00 p.m.).",
+ "regime": {
+  "label": "High volatility, short gamma, relief rally into expiry",
+  "text": "SPX rose 3.19% to 7,196.60 and closed at its high. All prior bull triggers fired. Breadth confirmed this time (NYSE 2,099 up / 586 down, 85% up volume). But SPX is still 2.4% under its 200-day, rates rose, and dealers stay net short gamma. Futures give back 0.2–0.4% on a Micron sell-off.",
+  "score": -4.0,
+  "prior": -8.0
+ },
+ "top3": [
+  {
+   "head": "Expiry pin vs. gamma reset.",
+   "text": "SPX closed on Unusual Whales' flip (7,177) and put wall (7,165); net gamma is negative. The 12/18 expiry holds ~40% of SPX absolute gamma (Longbridge, Dec 16). After expiry, models put the flip higher, at 7,293–7,350. Expect the pin to fade into next week."
+  },
+  {
+   "head": "Micron tests the chip rally.",
+   "text": "SOXX rose ~15.9% in two days (my arithmetic). MU beat and raised its buyback, but its guide slows; MU is −5.4% pre-market, AMD −2.1%, INTC −2.8% (Reuters). NQ −0.5% to −0.6%."
+  },
+  {
+   "head": "Rates did not join the rally.",
+   "text": "10y rose 7.6bp to 4.97% on a +3% equity day; ~4.99% this morning (Saxo). The 5.00% bear trigger is 1bp away. BoJ hiked to 1.50% overnight; CME odds of a Jan Fed hike ~85% (Reuters)."
+  }
+ ],
+ "snapshot": [
+  {
+   "asset": "S&P 500",
+   "close": "7,196.60 (+3.19%)",
+   "support": "7,165–7,153 / 7,055 / 6,974",
+   "resistance": "7,240 / 7,305 / 7,375"
+  },
+  {
+   "asset": "Nasdaq 100",
+   "close": "27,406.29 (+4.39%)",
+   "support": "26,745 / 26,253",
+   "resistance": "27,411 / 28,102"
+  },
+  {
+   "asset": "SOXX",
+   "close": "148.78 (+8.73%); SOX 10,180.03 (+8.65%)",
+   "support": "141.65 / 136.84",
+   "resistance": "149.05 / 151.17 / 162.40"
+  },
+  {
+   "asset": "Gold (spot)",
+   "close": "3,690.54 close; 3,652 at 6 a.m. (−1.0%)",
+   "support": "3,640 / 3,613",
+   "resistance": "3,700 / 3,739 / 3,760"
+  },
+  {
+   "asset": "VIX",
+   "close": "20.38 (−14.26%)",
+   "support": "19.48 / 19",
+   "resistance": "21.80 / 23.12"
+  },
+  {
+   "asset": "10-yr yield",
+   "close": "4.97% (+7.6bp); 4.99% a.m.",
+   "support": "4.90% / 4.84%",
+   "resistance": "4.98% / 5.00%"
+  },
+  {
+   "asset": "DXY",
+   "close": "106.04 (−0.52%)",
+   "support": "106.01 / 104.44",
+   "resistance": "106.43 / 106.65"
+  },
+  {
+   "asset": "HY OAS",
+   "close": "389bp (Dec 16, FRED)",
+   "support": "380bp",
+   "resistance": "400bp"
+  }
+ ],
+ "levels": {
+  "SPX": {
+   "support": [
+    7165.0,
+    7153.0,
+    7055.0,
+    6974.0
+   ],
+   "resistance": [
+    7240.0,
+    7305.0,
+    7375.0
+   ]
+  },
+  "NDX": {
+   "support": [
+    26745.0,
+    26253.0
+   ],
+   "resistance": [
+    27411.0,
+    28102.0
+   ]
+  },
+  "SOXX": {
+   "support": [
+    141.65,
+    136.84
+   ],
+   "resistance": [
+    149.05,
+    151.17,
+    162.4
+   ]
+  },
+  "GOLD": {
+   "support": [
+    3640.0,
+    3613.0
+   ],
+   "resistance": [
+    3700.0,
+    3739.0,
+    3760.0
+   ]
+  },
+  "VIX": {
+   "support": [
+    19.48,
+    19.0
+   ],
+   "resistance": [
+    21.8,
+    23.12
+   ]
+  },
+  "TNX": {
+   "support": [
+    4.9,
+    4.84
+   ],
+   "resistance": [
+    4.98,
+    5.0
+   ]
+  },
+  "DXY": {
+   "support": [
+    106.01,
+    104.44
+   ],
+   "resistance": [
+    106.43,
+    106.65
+   ]
+  },
+  "HY": {
+   "support": [
+    380.0
+   ],
+   "resistance": [
+    400.0
+   ]
+  }
+ },
+ "expected_move": "VIX 20.38 / 15.87 = ±1.28% ≈ ±92 pts from a ~7,175 implied open (−0.3%, mid of ES −0.19% to −0.39%) → 7,083–7,267 (my arithmetic). Saxo options: ~0.97% (~70 pts) today; ~1.91% (~137 pts) to Dec 24.",
+ "scorecard": [
+  {
+   "indicator": "Price trend",
+   "reading": "−2.4% vs 200d (7,375); −8.0% from record",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Momentum",
+   "reading": "SPY RSI14 47.9; −3.5% vs 50d (7,460)",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "Breadth",
+   "reading": "NYSE 2,099/586; 85% up vol; McC Osc −4 (from −102); NH/NL 70/208",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "Dealer gamma",
+   "reading": "Net negative; SPX at UW flip 7,177; other flips 7,293–7,350",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Put/call",
+   "reading": "Total 0.73, equity 0.58, index 0.81",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "VIX level",
+   "reading": "20.38",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "VIX curve",
+   "reading": "VIX3M/VIX 1.08 (contango, from 1.03)",
+   "signal": "Bullish",
+   "watch": false
+  },
+  {
+   "indicator": "Systematic",
+   "reading": "CTAs −$27bn, sellers; pensions +$63bn buy (GS)",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "Credit",
+   "reading": "HY 389bp (Dec 16); BBB 129bp",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Rates/Fed",
+   "reading": "Jan hike ~85% (CME via Reuters); 10y ~4.99%",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Dollar",
+   "reading": "DXY 106.04, near 21-month high",
+   "signal": "Bearish",
+   "watch": false
+  },
+  {
+   "indicator": "Sentiment",
+   "reading": "AAII spread −1.0 (new); CNN F&G not found today",
+   "signal": "Neutral",
+   "watch": false
+  },
+  {
+   "indicator": "NYSE Adv 10-WMA washout watch",
+   "reading": "~1,284 est. (wk Dec 11); wk Dec 18 closes today",
+   "signal": "1,200–1,300 – approaching zone",
+   "watch": true
+  },
+  {
+   "indicator": "Zweig thrust watch",
+   "reading": "10d vol ratio 0.77; 10d A/D 0.76; last 9-to-1 up: none since Nov 16",
+   "signal": "No thrust",
+   "watch": true
+  },
+  {
+   "indicator": "Margin Debt 15-mo ROC (NDR)",
+   "reading": "28.4% (Nov); S&P −5.9% since Sep 30",
+   "signal": "SELL (Sep 30)",
+   "watch": true
+  }
+ ],
+ "changes": [
+  "SPX broke 7,110 and 7,164 and closed at 7,196.60, its high. NDX broke 26,614. SOX +8.65%.",
+  "VIX 23.77 → 20.38; VIX3M/VIX 1.03 → 1.08. But VIX1D rose to 23.12 and SKEW to 141.01.",
+  "Breadth turned: NYSE 1,343/1,346 → 2,099/586. McClellan Osc −102 → −4.",
+  "Zweig: 10d vol ratio 0.64 → 0.77; ZBT EMA ~0.421 → ~0.487 (est.). No 9-to-1 day (Dec 17 = 5.6-to-1).",
+  "Score −8 → −4: momentum, breadth and VIX level to Neutral; VIX curve to Bullish."
+ ],
+ "prior_read": {
+  "grade": "wrong",
+  "text": "the base case (45%) called a fade under 7,090–7,110 and a 6,932–7,142 range. SPX closed at 7,196.60, above the range. The bull case (30%) played out: all bull triggers fired (SPX >7,164, VIX <22, NDX >26,614)."
+ },
+ "scenarios": [
+  {
+   "name": "Base",
+   "prob": 45,
+   "text": "expiry pin, then chop 7,055–7,305 in thin holiday trade; pension buying offsets CTA selling; confirm: VIX 19–23, 7,153 holds on closes"
+  },
+  {
+   "name": "Bull",
+   "prob": 30,
+   "text": "close >7,240, then 7,305–7,375 (200d); confirm: VIX <19, SOXX >151.17, a second broad up-volume day"
+  },
+  {
+   "name": "Bear",
+   "prob": 25,
+   "text": "MU fade spreads and 10y >5.00%; lose 7,153, then 7,055 and 6,974; confirm: VIX >23, VIX/VIX3M >1, HY >400bp"
+  }
+ ],
+ "trigger_text": {
+  "bullish": "SPX close >7,240, then 7,305; VIX <19; SOXX >151.17.",
+  "bearish": "SPX close <7,153, then 7,055; VIX >23 or VIX/VIX3M >1; 10y >5.00%; HY OAS >400bp; gold <3,613."
+ },
+ "triggers": [
+  {
+   "side": "bull",
+   "asset": "SPX",
+   "op": ">",
+   "level": 7240.0
+  },
+  {
+   "side": "bull",
+   "asset": "VIX",
+   "op": "<",
+   "level": 19.0
+  },
+  {
+   "side": "bull",
+   "asset": "SOXX",
+   "op": ">",
+   "level": 151.17
+  },
+  {
+   "side": "bear",
+   "asset": "SPX",
+   "op": "<",
+   "level": 7153.0
+  },
+  {
+   "side": "bear",
+   "asset": "VIX",
+   "op": ">",
+   "level": 23.0
+  },
+  {
+   "side": "bear",
+   "asset": "VIXR",
+   "op": ">",
+   "level": 1.0
+  },
+  {
+   "side": "bear",
+   "asset": "HY",
+   "op": ">",
+   "level": 400.0
+  },
+  {
+   "side": "bear",
+   "asset": "GOLD",
+   "op": "<",
+   "level": 3613.0
+  },
+  {
+   "side": "bear",
+   "asset": "TNX",
+   "op": ">",
+   "level": 5.0
+  }
+ ],
+ "calendar": [
+  "Fri 12/18 – quad witching; UMich final 10:00; Bowman 11:00; CCL, DRI; BoJ hiked to 1.50%.",
+  "Mon 12/21 – index changes effective (Anthropic joins NDX).",
+  "Wed 12/23 – PCE, Q3 GDP.",
+  "Thu 12/24 – NYSE closes 1:00 p.m.",
+  "Fri 12/25 – closed.",
+  "Thu 12/31 – NDR 3-mo milestone.",
+  "Fri 1/1 – closed.",
+  "Dec jobs report date: not found.",
+  "Fri 1/15 – monthly OPEX.",
+  "Wed 1/20 – VIX expiry.",
+  "Jan 26–27 – FOMC.",
+  "~3rd week Jan – FINRA Dec margin data. Gamma figures are model estimates and providers differ. Sources: Unusual Whales, SquawkFlow, Longbridge, Saxo (Options Brief), Cboe, Dave Weisberger (Fed Up Report; Yahoo, FRED, H.4.1 data), Reuters (via Investing.com/WTBX/MarketScreener), Yahoo Finance, CNBC, StockTitan, MLQ.ai, Swingfolio, AD HOC NEWS, Cestrian Capital Research, Charting Markets, StreetStats (prior brief), InsiderFinance, TheStreet Pro, The Company Chronicle, TipRanks, Mitrade, FinScans, Nation Thailand (CME FedWatch via Reuters), FXEmpire/MetalCharts (CFTC), World Gold Council, Investing.com, Seeking Alpha (AAII), Goldman Sachs (as reported by Longbridge), McClellan Financial (NYSE breadth/volume), Dow Jones Market Diaries, FINRA (margin data), Ned Davis Research (margin signal stats), Finom Group on X (10-WMA anchor and claim), The Options Nomad on X (thrust watch idea). Zweig data log (adv / dec / adv vol / decl vol, 000s): Dec 4: 1,293 / 1,406 / 2,271,204 / 2,621,723; Dec 7: 754 / 1,967 / 1,501,309 / 3,519,807; Dec 8: 1,141 / 1,543 / 2,008,256 / 2,883,759; Dec 9: 1,645 / 1,069 / 3,222,915 / 2,107,197; Dec 10: 407 / 2,325 / 724,003 / 4,690,379; Dec 11: 1,381 / 1,305 / 2,993,450 / 3,369,609; Dec 14: 1,002 / 1,715 / 1,923,682 / 3,570,701; Dec 15: 605 / 2,098 / 1,219,813 / 4,468,741; Dec 16 (McClellan): 1,343 / 1,346 / 3,031,146 / 2,988,888; Dec 17 (McClellan): 2,099 / 586 / 4,953,860 / 879,281. 10-WMA log: wk Dec 4 ~1,309.4; wk Dec 11 ~1,283.8 (est). ZBT EMA: Dec 16 ~0.421, Dec 17 ~0.487 (est). Margin debt: Nov 2026 FINRA 1,360,714. Dashboard: https://mach1rcode.github.io/FMD/#brief — R. Friday, December 18, 2026",
+  "For internal research purposes only. Not a recommendation."
+ ],
+ "title": "Market Structure Brief — Fri, Dec 18, 2026 Pre-Market"
+}
