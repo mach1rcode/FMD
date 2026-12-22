@@ -1,0 +1,92 @@
+{
+ "date": "2026-12-22",
+ "title": "Option search — Tue, Dec 22, 2026",
+ "vix": {
+  "level": 17.73,
+  "note": "VIX closed at 17.00 on Dec 21 and shows 17.73 (+4.3%) early today (Yahoo). The curve is in steep contango (VIX9D 14.83, VIX3M 19.89; VIX/VIX3M 0.855), so the market prices little near-term event risk, and the brief's bull trigger (VIX under 22) holds. Premium is cheap to buy in index options against recent moves: SPX 20-day realized vol is 29.3% and QQQ 43.0%, but QQQ Jan 15 ATM IV is only about 20.6%-20.8% (Massive, OptionCharts). Against two years of 16-day QQQ moves (19.9% a year), that IV is fair, not cheap. Dealer gamma is positive (SPX flip 7,329 vs the 7,349 close; QQQ flip 672, call wall 680, put wall 670), but QQQ is near 669 before the open, under its flip, so moves can extend today. Dashboard SPX expected move: ±1.07% (±79 points). Single-stock report premium is rich: STZ, JEF and CAG price the report at about two times their past moves."
+ },
+ "window": "Dec 25 – Jan 7 (core Dec 29 – Jan 5); the reports cluster on Jan 5-7",
+ "summary": "Nasdaq 100 futures are down about 1% before the open after Congress passed a chip export-control bill (Nvidia -4.3%, AMD -4.7%, Micron -3.5% premarket); SPX closed at 7,349 on Dec 21. No trade passes the v3 EV check after costs: STZ, JEF and CAG price the report far above their past moves, LW prices it near its past moves but the long hold before the Jan 7 report costs too much (best EV -4%), and the QQQ index spreads fail (EV -5% to -35%; one call spread shows +0.7% only from the past two years of upward drift). The main action is the open review: if you still hold the QQQ 660/680 call spread, sell it at the open, because its take-profit rule hit on the Dec 18 and Dec 21 closes and the chip news takes value from it (about 10.4 at a 669 QQQ vs the 8.20 entry). The scan record has one settled event (DRI): the model's Brier score (0.0019) is better than the market's (0.0061), but one event is too few to judge, and no passed trade has settled yet.",
+ "ideas": [],
+ "index_spreads": [],
+ "leaps": [],
+ "long_shots": [],
+ "rejected": [
+  {
+   "ticker": "LW",
+   "reason": "Reports Jan 7 before the open (company notice), 16 days out. Report priced at ±10.4% (Earnings Watcher, Dec 21, full straddle to the first expiry after the report). My report-only move on the Jan 15 expiry: 7.5% with a 40% base IV (6.1%-8.5% for base IV 45%-35%), vs an 8.1% average 1-day move in 20 past reports (Options AI; worst -25.9%, best +16.3%). So the report is not rich, but not cheap enough. Quotes: OptionCharts Jan 15 chain (copy stored Dec 21, parity spot about 51.45; no live bid/ask this run). All 17 structures fail the EV check, mainly because 11 trading days of time decay come before the report: 42.5 put (the best) needs -19.9% at expiry for +200% at fill prices; past reports 3 of 20 (95% range 5%-36%); market odds 7%; blended 13%; EV -10% after costs (-4% with base IV 45%). 50 call: 0 of 20; market odds 8%; blended 2%; EV -12%. 50/57.5 call spread EV -15%. 50 put EV -26%. 50/42.5 put spread: 3 of 20; market odds 15%; blended 15%; EV -37%. Fail. Check again on Jan 5-6 with the Jan 8 weekly expiry, when the hold before the report is short."
+  },
+  {
+   "ticker": "STZ",
+   "reason": "Reports Jan 6 after the close (dashboard calendar; IG preview). Dashboard scan (Cboe, Dec 21 close): spot 142.01; Jan 15 expiry; report-only implied move 5.9% (full straddle 10.9%) vs a 3.4% average 1-day move in 19 past reports (Options AI; largest -9.7%). The scan had no past moves, so I blended them in myself (n = 19). All four structures fail: 140 call needs +20.8% for +200%; past reports 0 of 19 (95% range 0%-17%); market odds 7%; blended 1.5%; EV -55% after costs. 140/150 call spread EV -67%. 140 put needs -17.1%; 0 of 19; market odds 3%; blended 0.7%; EV -65%. 140/135 put spread EV -78%. Fail."
+  },
+  {
+   "ticker": "JEF",
+   "reason": "Reports Jan 6 after the close (company notice). Last price 42.24 (MarketChameleon). Options price ±10.4% (Earnings Watcher, Dec 21) vs a ±4.1% average close move in 15 reports (Earnings Watcher) or 3.2% in 19 reports (Options AI); no past move was larger than 10%, so past reports give 0 hits for an option that needs a move above the implied move. The trend is down (it fell after the last two reports), so puts fit the direction, but the premium is rich. No bid/ask this run (the Cboe chain was not reachable), so EV is not worked out. Fail."
+  },
+  {
+   "ticker": "CAG",
+   "reason": "Reports Jan 6 before the open (company notice). Options price ±7.1% (Earnings Watcher, Dec 21) vs a 3.0% average 1-day move in 20 reports (Options AI; worst -8.1%). The report is priced at more than two times its past moves. No bid/ask this run, so EV is not worked out. Fail."
+  },
+  {
+   "ticker": "RPM",
+   "reason": "Reports Jan 5 before the open. Dashboard scan (Cboe, Dec 21 close): spot 104.80; report-only implied move 4.9%; no past moves. The quotes are very wide (round-trip cost 50%-66% of the mid on single options, more than 200% on spreads). All four structures fail (EV -36% to -90%). Fail."
+  },
+  {
+   "ticker": "APLD",
+   "reason": "The report date is not confirmed (estimates say Jan 5 or Jan 6 after the close). The stock fell 7.3% on Dec 21 to 11.38 (52-week range 10.12-50.72) and shows 10.86 before the open. Option quotes found this run are from Dec 18, before that drop, so they are stale. Expected move ±15.2% to Jan 8 and ±20.8% to Jan 15; 30-day IV about 107% (OptionCharts). No past report moves found. Not evaluated."
+  },
+  {
+   "ticker": "QQQ",
+   "reason": "Index spreads, Jan 15 expiry. No live bid/ask (the Cboe chain was not reachable), so I priced them from Massive per-strike IV (Dec 21) at QQQ 669.43 (OptionCharts, before the open), with a 0.05 half-spread per leg. Record: 31 separate 16-day QQQ moves in the past two years (average +0.9%). 700/720 call spread: fill 2.46 (2.35 mid); needs +5.7% for +200%; 4 of 31 (95% range 5%-29%); market odds 9%; blended 12%; EV +0.7% after costs, half Kelly 0.1%. Without the two-year upward drift, EV is -10%, and the prices are model prices, so the base rate (assume you overpay) says do not flag it. 685/705 call spread EV -19%; 690/710 EV -18%. 650/630 put spread: needs -4.4%; 5 of 31 (7%-33%); market odds 17%; blended 16%; EV -15% (-5% without drift). 660/640 put spread EV -26%; 655/630 EV -17%. Fail."
+  },
+  {
+   "ticker": "SPX",
+   "reason": "No strike quotes this run (the Cboe chain was not reachable). Not evaluated. The same applies to IWM and SMH. Semiconductor shares are down about 4% before the open on the chip bill, and SMH 20-day realized vol is 89.6%, so check an SMH put spread when quotes are available. No LEAPS quotes were found either."
+  },
+  {
+   "ticker": "PAYX",
+   "reason": "Reported today before the open (company notice: before the market opens, call at 9:30 a.m. ET). The event passed before a trade could be entered. Fail."
+  },
+  {
+   "ticker": "KBH",
+   "reason": "Reports today after the close: 0 days out, outside the 3-16 day window. The Dec 21 check found the report priced above its past moves (report-only about 6.8% vs a 4.0% average). Fail."
+  },
+  {
+   "ticker": "BHP",
+   "reason": "The Dec 22 date in the dashboard calendar is not an earnings report on the calendars read, and the scan has no past moves. All four scan structures fail (EV -14% to -58%). Fail."
+  },
+  {
+   "ticker": "Others",
+   "reason": "EPAC (Jan 5), CALM, MSM, UNF, AIR, AZZ, PSMT, WS (Jan 6), AYI, CMC, GBX, HELE, SMPL, SNX (Jan 7) are on the Jan 2027 calendar (Next Earnings Date) but were not checked: no strike chain or implied-move data this run."
+  }
+ ],
+ "open_review": [
+  {
+   "ticker": "QQQ",
+   "note": "660/680 Dec 31 call spread. Exit rule met: QQQ closed above 675 on Dec 18 (677.90) and Dec 21 (677.99), which is the take-profit rule. Tracker at the Dec 21 mark: 13.91 at the mid (+70% vs the 8.20 entry), 12.96 at the fill value (+58%). Today Nasdaq 100 futures are down about 1% on the chip export-control bill, and QQQ shows about 669 before the open, under the 670 put wall and the 672 gamma flip. At 669 the spread is worth about 10.4 by my model (+27%). If you still hold it, sell it at the open. Do not wait for a bounce: the stop (spread down 50%) is not near, but the profit is getting smaller, and the PCE report (Dec 23) can move QQQ either way."
+  },
+  {
+   "ticker": "MU",
+   "note": "830/900 Dec 18 call spread. Expired worthless (-100%). Closed. No action."
+  },
+  {
+   "ticker": "NKE",
+   "note": "33/30 Dec 18 put spread (+65% at the last mark) and 29.5 Dec 18 put (-100%). Both closed. No action, except the check from Dec 21: make sure no short NKE shares are left in the account from exercise of the 33 put."
+  }
+ ],
+ "sources": [
+  "FMD dashboard data (options_scan.json, market.json, calendar.json, brief 2026-12-17, options/ideas.json, QQQ price history)",
+  "Reuters via Yahoo Finance, CoinCodex and IC Markets (Dec 22 futures, chip export-control bill, Dec 21 closes)",
+  "Yahoo Finance quote strip (VIX and futures, Dec 22)",
+  "Next Earnings Date (Jan 2027 earnings calendar)",
+  "Company notices via Finviz and Earnings Whispers (PAYX, CAG, JEF, LW report dates)",
+  "IG (STZ Q3 FY2027 preview and report date)",
+  "Options AI (past 1-day report moves for STZ, JEF, CAG, LW)",
+  "Earnings Watcher (implied moves and past close moves for JEF, CAG, LW)",
+  "MarketChameleon (JEF report date and price)",
+  "OptionCharts (LW Jan 15 chain; APLD chain and expected moves; QQQ expected moves and price)",
+  "Massive (QQQ Jan 15 option values and IV, Dec 21)",
+  "days.to, Bullstory and Earnings Whispers (APLD report-date estimates)"
+ ]
+}
