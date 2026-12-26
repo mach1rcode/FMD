@@ -1,0 +1,70 @@
+[   0.1s] relay: {'configured': True, 'ok': True, 'code': 200, 'timer': True}
+[   0.2s] start rates (time left 660s)
+[   2.3s] done rates in 2.1s
+[   2.3s] start news (time left 658s)
+[   4.6s] done news in 2.3s
+[   4.6s] start briefs (time left 655s)
+[   4.6s] done briefs in 0.0s
+[   4.6s] start options_record (time left 655s)
+[   4.6s] done options_record in 0.0s
+[   4.6s] start options_files (time left 655s)
+[   4.6s] done options_files in 0.0s
+[   4.6s] start ideas (time left 655s)
+[   4.7s] done ideas in 0.1s
+[   4.7s] start alerts (time left 655s)
+[   4.7s] done alerts in 0.0s
+{
+ "parts": {
+  "rates": {
+   "ok": true,
+   "secs": 2.1
+  },
+  "news": {
+   "ok": true,
+   "secs": 2.3
+  },
+  "briefs": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "options_record": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "options_files": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "ideas": {
+   "ok": true,
+   "secs": 0.1
+  },
+  "alerts": {
+   "ok": true,
+   "secs": 0.0
+  }
+ },
+ "secs": 4.7,
+ "sources": {
+  "treasury": {
+   "ok": 2,
+   "fail": 0,
+   "secs": 0.1
+  },
+  "fred_api": {
+   "ok": 7,
+   "fail": 0,
+   "secs": 2.0
+  },
+  "yahoo_rss": {
+   "ok": 2,
+   "fail": 0,
+   "secs": 0.3
+  },
+  "hackernews": {
+   "ok": 1,
+   "fail": 0,
+   "secs": 2.0
+  }
+ }
+}
