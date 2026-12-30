@@ -1,0 +1,221 @@
+{
+ "date": "2026-12-30",
+ "title": "Option search — Wed, Dec 30, 2026",
+ "vix": {
+  "level": 15.54,
+  "note": "VIX shows 15.54 before the open (dashboard), after a 15.55 close on Dec 29. The curve stays in contango: VIX9D 13.08, VIX3M 18.45, VIX/VIX3M 0.84. VVIX is 81.0 and SKEW is 150.0. SPX 20-day realized vol is 20.0%, above the VIX (dashboard gap -4.4 points). QQQ 20-day realized vol is 27.4%, far above its Jan 15 ATM IV of 17.4% (OptionCharts). So index premium is cheap against recent moves: buy debit spreads, do not sell premium. Dealer gamma is positive but thin: the SPX flip is 7,393, at the 7,393.40 close; call wall 7,400, put wall 7,000. QQQ flip 672, call wall 680, put wall 675 (dashboard). The dashboard prices a 0.98% SPX day (73 points); SPX options price about 33 points today and 110-114 points to Jan 8 (brief). Events: FOMC minutes today at 2 p.m., market closed Jan 1, ISM Jan 4, jobs report Jan 8, CPI Jan 13. Rates are the main risk: the 10-year closed at 5.06% after a weak 7-year auction, near the 5.10% bear trigger (brief)."
+ },
+ "window": "Dec 30 – Jan 15 (core Jan 6 – Jan 13). Reports cluster on Jan 6-7 (LW, STZ, CAG, JEF, AYI). JPM, MS, WFC, C and TSM report on Jan 14, 15 days out.",
+ "summary": "SPX closed at 7,393.40, just under its 200-day; VIX is 15.5, and index premium is cheap against recent realized moves. Two trades pass the v3 EV check on Dec 29 close quotes: the LW Jan 15 45 put before the Jan 7 report (fill 0.66; EV +21%; half Kelly 1.4%; the 42.5 put is a cheaper long-shot form of the same bet), and the QQQ Jan 15 690/710 call spread (fill 3.52; EV +21% on the past two years of QQQ moves; half Kelly 2.8%). Do not use the dashboard scan today: its WFC, BLK and STZ rows and the tracker's LW price do not agree with the Dec 29 closes, and WFC fails on current quotes. The scan record has 3 settled events (12 structures): the model's Brier score (0.0023) is better than the market's (0.0045), and the one passed trade (-6.6%) did better than the failed trades (-38.8% average), but 3 events are far too few to judge.",
+ "ideas": [
+  {
+   "rank": 1,
+   "ticker": "LW",
+   "side": "put",
+   "structure": "long put",
+   "event": "Earnings before the open (release about 8:00 a.m. ET; call 9:00 a.m. ET)",
+   "event_date": "2027-01-07",
+   "legs": [
+    {
+     "action": "buy",
+     "type": "P",
+     "strike": 45,
+     "expiry": "2027-01-15",
+     "qty": 1
+    }
+   ],
+   "entry": "Pay no more than 0.70. Debit 0.66 at the ask plus fees (0.60 mid), from the Dec 29 close quotes 0.55/0.65 (Benzinga; LW 50.49). Use a limit order after the open. At a 0.70 ask the EV is +11%, and at 0.75 it is +3%, so do not chase it. This repeats the Dec 29 idea: hold one LW 45 put at most.",
+   "implied_move": 0.083,
+   "hist_move": 0.0806,
+   "ev": "Real quotes (Dec 29 close). Needs -14.9% at expiry for +200% at fill prices (LW about 42.97); past reports 3 of 20 (95% range 5%-36%); market odds 12%; blended 14%; EV +21% after costs; half Kelly 1.4%. The EV comes from the stock's record (+28% on the past moves); on the market's odds alone the EV is -10%. On the last 8 reports alone the EV is +82%; on the older 12 it is -35%. The round trip costs 19% of the mid.",
+   "p_200": 0.143,
+   "p_mkt": 0.115,
+   "p_hist": 0.15,
+   "ev_pct": 0.205,
+   "size": 0.014,
+   "rules": "v3",
+   "score": 42,
+   "factors": {
+    "direction": "Fundamentals lean up, so this put is a tail bet, not a trend trade. LW fell 0.5% to 50.49 on Dec 29 (Benzinga). The Dec 29 search found a raised FY2027 outlook (Oct 6), a Bernstein upgrade to Outperform (Dec 15) and a high Q2 bar (EPS $0.87 vs $0.69 a year ago), all from Benzinga. This run found no new LW news. The last two December-quarter reports fell 20.1% (Dec 19, 2024) and 25.9% (Dec 19, 2025) (Options AI).",
+    "dislocation": "Report-only implied move 8.3% (my arithmetic: the Jan 15 50 straddle is 4.95 at the mid, 9.8% of spot, the same as OptionSlam's 9.80%; base vol 32.4% from the OptionCharts Jan 15 and Feb 19 IVs, 58.5% and 42.7%). ApexVol shows a lower +/-5.8% (Dec 24). Past 1-day moves: 8.1% average in 20 reports, 11.7% in the last 8 (Options AI). Ratio 1.03 against all 20 (fair) and 0.71 against the last 8 (cheap). The left tail is fat: 3 of 20 reports fell 19% or more.",
+    "flow": "Tiebreaker only. Jan 15 open interest: 19,768 on the 40 put and 3,071 on the 45 put; put/call open interest 1.52 (Benzinga). No volume shown for Dec 29. Neutral."
+   },
+   "thesis": "The market prices LW's report about in line with its 20-report record, but the record has a fat left tail: 3 of the last 20 reports fell 19% to 26%, and the two most recent December-quarter reports were two of them. The 45 put gets about +200% if LW falls to about 42.97 by expiry. The market gives that about 12%; the blended odds are about 14%.",
+   "exit_rules": "Exit on the report day (Jan 7; the release comes at about 8:00 a.m. ET) in the first 30-60 minutes after the open, whatever the result. Do not hold to Jan 15. Take profit: if LW opens down 15% or more (below about 42.9), sell all at the open; the put is then worth about 2.26, about +236% (my arithmetic at base vol). If the put is worth 1.97 (+200% on a 0.66 cost) or more, sell at least half at once. Before the report: if LW falls to 46 or lower, sell half and hold the rest into the report. No price stop: the premium is the full risk, so keep the size small. Greeks: you are paid for a large fall (gamma 0.039; delta -0.16). You pay theta (about -0.047 a day per share, near 8% of the price a day), and you lose vega in the IV crush after the report (Jan 15 IV about 58% falls toward about 32%). Flat = -100%: if LW does not move, the put is worth almost nothing after the report.",
+   "risk": "The edge rests on 3 large drops in 20 reports. The older 12 reports alone give an EV of -35%, and the market's odds alone give -10%. Fundamentals lean up (a raised outlook, an upgrade). A calm or good report takes the whole premium. The quotes are from the Dec 29 close: check the live quote first and do not pay above 0.70."
+  }
+ ],
+ "index_spreads": [
+  {
+   "rank": 2,
+   "ticker": "QQQ",
+   "side": "call",
+   "structure": "call spread",
+   "event": "Index view through the FOMC minutes (today), the jobs report (Jan 8) and CPI (Jan 13)",
+   "event_date": "2027-01-13",
+   "legs": [
+    {
+     "action": "buy",
+     "type": "C",
+     "strike": 690,
+     "expiry": "2027-01-15",
+     "qty": 1
+    },
+    {
+     "action": "sell",
+     "type": "C",
+     "strike": 710,
+     "expiry": "2027-01-15",
+     "qty": 1
+    }
+   ],
+   "entry": "Pay no more than 4.00. Debit 3.52 at the ask/bid plus fees (3.47 mid), from the Dec 29 close quotes: 690 call 4.08/4.14, 710 call 0.63/0.65 (OptionCharts; QQQ 674.72). Nasdaq 100 futures are up 0.5% before the open (dashboard), and the spread moves about 0.21 for each 1-point move in QQQ. With QQQ near 675, a fill near 3.98 cuts the EV to +5%; with QQQ near 678, a 4.00 fill keeps most of the edge.",
+   "implied_move": 0.0304,
+   "hist_move": 0.0305,
+   "ev": "Real quotes (Dec 29 close). Needs +3.84% at expiry for +200% at fill prices (QQQ about 700.6); past 11-session windows 10 of 45 over two years (95% range 13%-36%); market odds 16%; blended 22%; EV +21% after costs; half Kelly 2.8%. On the market's odds alone the EV is -2%. The edge comes from the past two years: QQQ rose 31% and gained 0.7% per 11 sessions on average, while the chain prices the 690-710 calls at only 15.1%-16.3% IV. The last year alone gives EV +30%; the last six months give +7%. The round trip costs 3% of the mid.",
+   "p_200": 0.216,
+   "p_mkt": 0.158,
+   "p_hist": 0.222,
+   "ev_pct": 0.206,
+   "size": 0.028,
+   "rules": "v3",
+   "score": 38,
+   "factors": {
+    "direction": "Mixed. Brief score +3 (from +4): bull 20%, base 50%, bear 30%. For: momentum, VIX contango, credit, and CTA buying of $13-21bn by Jan 4 while SPX stays above 7,349. Against: rates (the 10-year rose nine days in a row), the Dec 29 SPX death cross, and QQQ 2.1% under its 200-day (689.4; death cross Dec 15). The 690 strike sits at the 200-day, so the spread needs a break back above it, near the brief's NDX 28,299 bull trigger (about QQQ 688).",
+    "dislocation": "Index vol is cheap against recent moves: QQQ Jan 15 ATM IV 17.4% (680 strike) and 15.1%-16.3% on the 690-710 calls (OptionCharts), vs QQQ 20-day realized 27.4% and VXN 21.7 (dashboard). OptionCharts prices a +/-3.04% move to Jan 15; the average 11-session move over two years is 3.05% (my arithmetic on dashboard history), so the size of the move is priced fair and the upside tail is priced low.",
+    "flow": "Tiebreaker only. Dealer gamma is positive; QQQ call wall 680, put wall 675, flip 672 (dashboard). Jan 15 open interest is large at the 700 call (76,252) and the 680 call (67,019) (OptionCharts). Neutral."
+   },
+   "thesis": "The QQQ chain prices the upside tail cheaply: the 690/710 call spread costs 3.52 and pays up to 20. Over the past two years QQQ rose 3.84% or more in 10 of 45 separate 11-session windows (22%), while the market gives about 16%. Three macro events (minutes, jobs, CPI) fall inside the window.",
+   "exit_rules": "Take profit: sell all at +200% (spread worth about 10.60) or more, or if QQQ closes above 702. Sell half at +100% (about 7.05). Stop: sell if QQQ closes below 669 (about NDX 27,528, the brief's bear trigger) or if the spread loses 60% (worth 1.40 or less). Time exit: sell by the Jan 14 close; do not hold into expiry day. Greeks: you are paid for a rise above 690 (delta +0.21) and for higher IV (vega +0.30 per vol point). You pay theta (about -0.16 a day per share, near 4.5% of the cost a day). Flat = -100%: if QQQ stays at 674.72, both calls expire worthless.",
+   "risk": "The edge rests on two years of upward drift; on the market's odds alone the EV is -2%, and the last six months give only +7%. A 10-year close above 5.10% or a hawkish read of the FOMC minutes can push QQQ to the 669 stop. Semis are weak (SOX -1.9% on Dec 29). The spread loses all of its cost if QQQ is below 690 at expiry."
+  }
+ ],
+ "leaps": [],
+ "long_shots": [
+  {
+   "rank": 3,
+   "ticker": "LW",
+   "side": "put",
+   "structure": "long put",
+   "event": "Earnings before the open (release about 8:00 a.m. ET; call 9:00 a.m. ET)",
+   "event_date": "2027-01-07",
+   "legs": [
+    {
+     "action": "buy",
+     "type": "P",
+     "strike": 42.5,
+     "expiry": "2027-01-15",
+     "qty": 1
+    }
+   ],
+   "entry": "Pay no more than 0.35. Debit 0.31 at the ask plus fees (0.28 mid), from the Dec 29 close quotes 0.25/0.30 (Benzinga; LW 50.49). At a 0.35 ask the EV is +19%; at 0.40 it is +3%. This is the same bet as the LW 45 put (rank 1): hold one of the two, or use half of each size if you hold both.",
+   "implied_move": 0.083,
+   "hist_move": 0.0806,
+   "ev": "Real quotes (Dec 29 close). Needs -17.7% at expiry for +200% at fill prices (LW about 41.55); past reports 3 of 20 (95% range 5%-36%); market odds 9%; blended 14%; EV +39% after costs; half Kelly 2.0%. On the market's odds alone the EV is -12%; on the older 12 reports -36%; on the last 8 +119%. The round trip costs 23% of the mid.",
+   "p_200": 0.137,
+   "p_mkt": 0.087,
+   "p_hist": 0.15,
+   "ev_pct": 0.393,
+   "size": 0.02,
+   "rules": "v3",
+   "score": 34,
+   "factors": {
+    "direction": "Same as the LW 45 put: fundamentals lean up, so this is a tail bet on a repeat of the Dec 2024 (-20.1%) and Dec 2025 (-25.9%) reports (Options AI).",
+    "dislocation": "Report-only implied move 8.3% vs 8.1% average in 20 reports and 11.7% in the last 8 (Options AI; my arithmetic for the implied move).",
+    "flow": "Tiebreaker only. Jan 15 42.5 put open interest 1,779 (Benzinga). Neutral."
+   },
+   "thesis": "A cheap way to own LW's fat left tail. At a 0.31 cost the put is worth about 2.25 (+624%) on a 20% fall and about 5.14 on a 26% fall (my arithmetic at base vol), but it is close to worthless on a 9% fall.",
+   "exit_rules": "Exit on the report day (Jan 7) in the first 30-60 minutes after the open, whatever the result. Take profit: if LW opens down 18% or more (below about 41.4), sell all at the open. If the put is worth 0.92 (+200% on a 0.31 cost) or more, sell at least half at once. No price stop: the premium is the full risk. Greeks: delta -0.07, gamma 0.022; theta about -0.026 a day per share (near 9% of the price a day); the IV crush after the report takes most of what is left. Flat = -100%.",
+   "risk": "The put needs a fall of 17.7% or more. Only 3 of 20 reports did that, and the market gives 9%. A fall of 9% to 15% loses most of the premium. The quote is narrow (0.25/0.30) but thin: check it before you buy."
+  }
+ ],
+ "rejected": [
+  {
+   "ticker": "WFC",
+   "reason": "Reports Jan 14 before the open (ApexVol; MarketBeat). The dashboard scan passed the Jan 15 77.5 put and 77.5/72.5 put spread (EV +18% and +29%), but its chain is stale: it shows WFC at 76.70, and WFC closed at 79.33 on Dec 29 (OptionCharts). On current quotes (Jan 22 weekly chain, Dec 29 close, OptionCharts) the report-only implied move is 4.9% (my arithmetic; base vol 19.8% from the Jan 15 and Jan 22 IVs, 34.0% and 30.6%) vs a 4.3% average move in the last 12 reports (ApexVol). Ratio 1.14: rich. Every structure fails: Jan 22 79 put fill 2.34, needs -9.4% for +200%, past reports 0 of 12 (95% range 0%-24%), market odds 12%, blended 3%, EV -11%; 77 put EV -27%; 79/75 put spread EV -12% (it cannot reach +200%); 77/73 put spread EV -18%; 80 call EV -40%; 85 call EV -54%; 80/85 call spread EV -40%. Fail."
+  },
+  {
+   "ticker": "LW (other structures)",
+   "reason": "Same Benzinga Jan 15 chain (Dec 29 close; the call rows read one strike low, and I fixed them with put-call parity). 47.5 put EV -8%; 50 put EV -24%; 45/40 put spread EV -9%; 47.5/42.5 put spread EV -28%; 50/45 put spread EV -46% (it cannot reach +200%); 50 call EV -21%; 52.5 call EV -49%; 55 call EV -50%; 50/55 call spread EV -29%; 52.5/57.5 call spread EV -60%. The 40 put (no bid; ask 0.40) was not tested. Fail."
+  },
+  {
+   "ticker": "QQQ (other spreads)",
+   "reason": "Same OptionCharts Jan 15 chain (Dec 29 close). On the two-year record: 685/705 call spread EV +4% (passes, but weaker than 690/710, so not flagged); 680/700 call spread EV -4%; 675/695 call spread EV -5%; 660/640 put spread EV -0.1%; 665/645 put spread EV -0.1%; 670/650 put spread EV -3%; 660/630 put spread EV -8%; 650/630 put spread EV -19%. The put spreads pass only on the last year (660/640 EV +42%) or the last six months (+65%), so they fail the longer base rate. On the market's odds alone every spread is -2% to -6%. Fail."
+  },
+  {
+   "ticker": "SPX, IWM, SMH",
+   "reason": "No Jan quotes with bid and ask this run (the Cboe chain was not reachable from this run). Not evaluated."
+  },
+  {
+   "ticker": "BLK",
+   "reason": "Report date not confirmed ('mid-January 2027', CME Elite). The scan passed the Jan 15 1150/1200 call spread (EV +7%), but its chain is stale: it shows BLK at 1,154.03, and BLK closed at 1,138.94 on Dec 29 (Benzinga). No current Jan 15 chain was readable (the Benzinga table had no expiry label; the Cboe quote table was from Oct 2025). ApexVol prices the report at +/-3.5% vs a 3.4% average move in the last 12: fair, not cheap. Not flagged."
+  },
+  {
+   "ticker": "TSM",
+   "reason": "TSMC holds its Q4 call on Thu Jan 14 at 1:00 a.m. ET (TSMC investor relations), before the US open. ApexVol prices the report at +/-4.0% vs a 3.8% average move in its last 12 reports (my arithmetic): ratio 1.06, fair, not cheap. OptionSlam shows a 342.59 recent close. No Jan 15 chain was readable this run, so no odds or EV. Fail (not priced)."
+  },
+  {
+   "ticker": "JPM, MS, C, BNY",
+   "reason": "JPM and MS report Thu Jan 14 before the open (company releases: JPM results about 7:00 a.m. ET; MS about 7:30 a.m. ET). C reports Jan 14 (MarketBeat). BNY reports Fri Jan 15 (BriefGlance, from a company release). The scan fails all of them: JPM best EV -23% (312.5 put; 0 of 4 hits), MS best -18% (175/165 put spread), C best -4% (105/100 put spread; the report is priced at 1.53 times its past moves), BNY best -35%. The scan's chains may be stale (see WFC), so this is a weak check, but none of these names prices the report below its past moves by a wide margin. Fail."
+  },
+  {
+   "ticker": "DAL",
+   "reason": "The scan fails every structure (best EV -30%, 85/80 put spread; the report-only implied move is 3.2% vs a 5.1% past average, but the long hold to Jan 15 costs too much). The date is not settled: the dashboard shows Jan 11 after the close; MarketBeat shows Jan 12, and the Dec 29 search found a Delta release for Jan 12 before the open. Fail."
+  },
+  {
+   "ticker": "JBHT",
+   "reason": "Reports Jan 13 after the close (dashboard). The scan fails every structure (EV -35% to -73%); the quotes are wide (round trip 21% to 180% of the mid). Fail."
+  },
+  {
+   "ticker": "STZ",
+   "reason": "Reports Jan 6 after the close (MarketBeat; the Dec 29 search found the company release). The scan row is stale (it shows STZ at 142.01; STZ closed at 130.92 on Dec 28, per the Dec 29 search). Earlier searches found the report rich and every structure at EV -16% or worse. Not re-priced. Fail."
+  },
+  {
+   "ticker": "AYI, RPM, JEF, CAG",
+   "reason": "AYI (Jan 7 before the open) failed on Dec 29 on wide quotes (best EV -8%). RPM (Jan 5) failed in the scan paper record (EV -36% or worse). JEF and CAG (Jan 6) were priced at 1.4 times or more their past report moves on Dec 23. No new quotes this run. Fail (not re-checked)."
+  },
+  {
+   "ticker": "Long shots (other)",
+   "reason": "LW 40 put (no bid; ask 0.40): the spread is larger than the mid, so not tested. No other cheap long-odds option was found with usable quotes."
+  },
+  {
+   "ticker": "LEAPS",
+   "reason": "No LEAPS chain was read this run. None flagged."
+  },
+  {
+   "ticker": "Others",
+   "reason": "Not checked (no chain data this run): MSM, SNX, APLD, PENG, CALM, HELE, TLRY, SMPL, ACI, CMC, GBX, AIR (Jan 5-7, MarketBeat), and BAC, PNC, USB (Jan 15)."
+  }
+ ],
+ "open_review": [
+  {
+   "ticker": "LW",
+   "note": "Dec 29 idea: Jan 15 45 put, limit 0.70. Still open; no exit rule applies yet (report Jan 7). The tracker shows a 1.35 price, but Benzinga shows 0.55/0.65 at the Dec 29 close, so the tracker's LW price looks stale. Today's idea repeats it at the same 0.70 limit: enter at 0.70 or less, and hold one LW 45 put at most."
+  },
+  {
+   "ticker": "LW",
+   "note": "Dec 24 (42.5 put) and Dec 28 (45 put) ideas: the tracker skipped them on prices of 0.80 and 1.35. Those prices look stale too. No action; today's long shot (42.5 put, limit 0.35) replaces the Dec 24 idea."
+  },
+  {
+   "ticker": "Tracker",
+   "note": "No other open ideas. The QQQ 660/680 Dec 31 call spread and the MU 830/900 call spread were not entered (price above the limit); the NKE trades closed on Dec 18. No action."
+  },
+  {
+   "ticker": "Data",
+   "note": "The Cboe chains behind the scan and the tracker look stale for several names: WFC 76.70 in the scan vs a 79.33 close; BLK 1,154.03 vs 1,138.94; STZ 142.01 vs about 131; LW tracker 1.35 vs 0.55/0.65. Check the data job before you trust the scan, its record or the tracker prices."
+  }
+ ],
+ "sources": [
+  "FMD dashboard data (options_scan.json and its scan record, market.json, market history, calendar.json, brief 2026-12-30, options/ideas.json, the Dec 29 option search)",
+  "Benzinga (LW and BLK option chains and prices at the Dec 29 close)",
+  "OptionCharts (QQQ Jan 15 chain and expected moves, Dec 29; WFC Jan 22 chain, IV and expected moves, Dec 29; LW IV and expected move; BLK IV by expiry)",
+  "Options AI (LW and TSM past 1-day report moves)",
+  "ApexVol (WFC, BLK, TSM and LW report moves and implied moves)",
+  "OptionSlam (LW and TSM report dates and implied moves)",
+  "Company releases: JPMorganChase via Finviz, Morgan Stanley, Lamb Weston via Finviz, TSMC investor relations, Wells Fargo via Business Wire",
+  "BriefGlance (BNY 2027 call dates)",
+  "MarketBeat earnings calendar (Jan 4-8 and Jan 11-15, 2027)",
+  "CME Elite (BLK report timing)",
+  "Trading Economics (WFC 17-month low, Dec 15)"
+ ]
+}
