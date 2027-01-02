@@ -1,0 +1,54 @@
+[   0.1s] relay: {'configured': True, 'ok': True, 'code': 200, 'timer': True}
+[   0.1s] start news (time left 660s)
+[   8.4s] done news in 8.3s
+[   8.4s] start briefs (time left 652s)
+[   8.4s] done briefs in 0.0s
+[   8.4s] start options_record (time left 652s)
+[   8.4s] done options_record in 0.0s
+[   8.4s] start options_files (time left 652s)
+[   8.4s] done options_files in 0.0s
+[   8.4s] start ideas (time left 652s)
+[   8.5s] done ideas in 0.0s
+[   8.5s] start alerts (time left 652s)
+[   8.5s] done alerts in 0.0s
+{
+ "parts": {
+  "news": {
+   "ok": true,
+   "secs": 8.3
+  },
+  "briefs": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "options_record": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "options_files": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "ideas": {
+   "ok": true,
+   "secs": 0.0
+  },
+  "alerts": {
+   "ok": true,
+   "secs": 0.0
+  }
+ },
+ "secs": 8.5,
+ "sources": {
+  "yahoo_rss": {
+   "ok": 2,
+   "fail": 0,
+   "secs": 0.3
+  },
+  "hackernews": {
+   "ok": 1,
+   "fail": 0,
+   "secs": 7.9
+  }
+ }
+}
